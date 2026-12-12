@@ -100,7 +100,7 @@
     margin: 0 0 44px;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
   }
   .actions a {

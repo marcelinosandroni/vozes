@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const TOTAL = 28;
+const TOTAL = 50;
 
 const stationLinks = (page: Page) =>
   page.getByRole('navigation', { name: 'Estações', exact: true }).getByRole('link');
@@ -17,11 +17,11 @@ async function tabTo(page: Page, name: RegExp, max = 60) {
   throw new Error(`keyboard focus never reached ${name}`);
 }
 
-test('walks all 28 stations with next and prev', async ({ page }) => {
+test('walks all 50 stations with next and prev', async ({ page }) => {
   await page.goto('/historia');
 
   await expect(page.getByRole('heading', { level: 1, name: 'A história' })).toBeVisible();
-  await expect(page.getByText('5 de 13 eras nesta entrega')).toBeVisible();
+  await expect(page.getByText('9 de 13 eras nesta entrega')).toBeVisible();
   await expect(stationLinks(page)).toHaveCount(TOTAL);
   await expect(page.getByText(`Estação 1 de ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole('link', { name: /anterior/i })).toHaveCount(0);

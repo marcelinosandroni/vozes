@@ -3,6 +3,7 @@
   import { createThemeState, readTheme } from '$shared/theme.svelte';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
+  import { nav, tabItems } from '$shared/nav';
 
   let { children } = $props();
 
@@ -16,6 +17,10 @@
 
   const theme = createThemeState(initial, storage);
 
+  $effect(() => {
+    theme.apply();
+  });
+
   /** Storage can be blocked (private mode, quota, policy). A blocked store is not an error. */
   function safeStorage() {
     try {
@@ -28,19 +33,10 @@
     }
   }
 
-  $effect(() => {
-    theme.apply();
-  });
-
-  const nav = [
-    { href: '/', label: 'Hoje' },
-    { href: '/historia', label: 'A história' },
-    { href: '/vozes', label: 'O coro' },
-    { href: '/biblioteca', label: 'Biblioteca' },
-    { href: '/perguntas', label: 'Perguntas' },
-    { href: '/ajustes', label: 'Ajustes' }
-  ];
+  const current = $derived(page.url.pathname);
 </script>
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
 
 <div class="shell">
   <aside class="rail" aria-label="Navegação principal">
@@ -50,17 +46,23 @@
     </a>
 
     <nav>
-      <ul>
-        {#each nav as item (item.href)}
-          <li>
-            <a
-              href={item.href}
-              class:current={page.url.pathname === item.href}
-              aria-current={page.url.pathname === item.href ? 'page' : undefined}>{item.label}</a
-            >
-          </li>
-        {/each}
-      </ul>
+      {#each nav as group, index (group.title)}
+        <div class="group">
+          <p class="group-title" id="nav-group-{index}">{group.title}</p>
+          <ul aria-labelledby="nav-group-{index}">
+            {#each group.items as item (item.href)}
+              <li>
+                <a
+                  href={item.href}
+                  class:current={current === item.href}
+                  class:crisis={item.tone === 'crisis'}
+                  aria-current={current === item.href ? 'page' : undefined}>{item.label}</a
+                >
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/each}
     </nav>
 
     <button
@@ -75,32 +77,59 @@
     </button>
   </aside>
 
-  <main id="main">{@render children()}</main>
+  <!-- tabindex lets the skip link move focus here, which is what a skip link is for. -->
+  <main id="main" tabindex="-1">{@render children()}</main>
+
+  <nav class="tabbar" aria-label="Atalhos">
+    {#each tabItems as item (item.href)}
+      <a
+        href={item.href}
+        class:current={current === item.href}
+        aria-current={current === item.href ? 'page' : undefined}>{item.label}</a
+      >
+    {/each}
+  </nav>
 </div>
 
 <style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 20;
+    padding: 12px 18px;
+    background: var(--color-gold);
+    color: #fffdf7;
+    border-radius: 0 0 8px 0;
+  }
+  .skip:focus {
+    left: 0;
+  }
+
   .shell {
     display: grid;
-    grid-template-columns: 248px 1fr;
+    grid-template-columns: 252px minmax(0, 1fr);
     min-height: 100vh;
   }
 
   .rail {
     display: flex;
     flex-direction: column;
-    gap: 28px;
-    padding: 26px 20px;
+    gap: 24px;
+    padding: 26px 18px;
     background: linear-gradient(180deg, var(--color-parchment-deep), var(--color-parchment));
     border-right: 1px solid var(--color-line);
     position: sticky;
     top: 0;
     height: 100vh;
+    overflow-y: auto;
   }
 
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 0 10px;
     text-decoration: none;
     color: var(--color-ink);
   }
@@ -114,28 +143,43 @@
     letter-spacing: 0.28em;
   }
 
-  nav ul {
+  .group + .group {
+    margin-top: 16px;
+  }
+  .group-title {
+    margin: 0 0 5px;
+    padding: 0 12px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .group ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 2px;
+    gap: 1px;
   }
-  nav a {
+  .group a {
     display: block;
-    padding: 9px 12px;
+    padding: 8px 12px;
     border-radius: 8px;
     color: var(--color-ink-soft);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.89rem;
   }
-  nav a:hover {
+  .group a:hover {
     background: color-mix(in oklab, var(--color-gold) 8%, transparent);
   }
-  nav a.current {
+  .group a.current {
     background: color-mix(in oklab, var(--color-gold) 14%, transparent);
     color: var(--color-ink);
     font-weight: 600;
+  }
+  .group a.crisis {
+    color: var(--color-ox);
   }
 
   .theme {
@@ -159,39 +203,79 @@
   main {
     padding: 44px clamp(20px, 5vw, 72px) 72px;
     max-width: 1080px;
+    /* A grid item with 1fr has an automatic minimum of min-content: a page with a
+       horizontally scrolling strip would then widen the whole document. */
+    min-width: 0;
+  }
+
+  .tabbar {
+    display: none;
   }
 
   @media (max-width: 860px) {
     .shell {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .rail {
       position: static;
+      min-width: 0;
       height: auto;
-      flex-direction: row;
-      align-items: center;
-      gap: 16px;
-      padding: 12px 16px;
-      overflow-x: auto;
+      gap: 8px;
+      padding: 8px 12px 0;
       border-right: 0;
       border-bottom: 1px solid var(--color-line);
+      background: var(--color-parchment-deep);
+      overflow: visible;
     }
-    nav ul {
+    .brand {
+      padding: 4px 2px;
+    }
+    .rail nav {
       display: flex;
-      gap: 2px;
+      min-width: 0;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
     }
-    nav a {
+    .rail nav::-webkit-scrollbar {
+      display: none;
+    }
+    .group {
+      display: contents;
+    }
+    .group-title {
+      display: none;
+    }
+    .group + .group {
+      margin-top: 0;
+    }
+    .group ul {
+      display: flex;
+      gap: 4px;
+    }
+    .group a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
       white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .group a.current {
+      border-color: color-mix(in oklab, var(--color-gold) 45%, transparent);
     }
     .theme {
-      margin-top: 0;
-      margin-left: auto;
+      margin: 0 0 0 auto;
     }
     .theme-label {
       display: none;
     }
     main {
-      padding: 26px 18px 56px;
+      padding: 24px 18px 40px;
+    }
+    .tabbar {
+      display: none;
     }
   }
 </style>

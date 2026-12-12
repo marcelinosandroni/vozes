@@ -5,13 +5,13 @@ const REFERENCE = /^[1-3]?\s?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+\s\d+:\d+$/;
 const ERA_IDS = eras.map((era) => era.id);
 
 describe('story stations', () => {
-  it('delivers 28 stations for the first five eras', () => {
-    expect(stations).toHaveLength(28);
+  it('delivers 50 stations for the first nine eras', () => {
+    expect(stations).toHaveLength(50);
   });
 
-  it('numbers stations 1..28 without gaps', () => {
+  it('numbers stations 1..50 without gaps', () => {
     expect(stations.map((station) => station.n)).toEqual(
-      Array.from({ length: 28 }, (_, i) => i + 1)
+      Array.from({ length: 50 }, (_, i) => i + 1)
     );
   });
 
@@ -75,7 +75,11 @@ describe('story stations', () => {
       'Patriarcas',
       'Êxodo',
       'Conquista e Juízes',
-      'Reino'
+      'Reino',
+      'Profetas',
+      'Exílio',
+      'Retorno',
+      'Silêncio'
     ]);
   });
 

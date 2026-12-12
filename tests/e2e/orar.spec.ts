@@ -46,15 +46,36 @@ test('clicking a state shows its prayer and its reference', async ({ page }) => 
 });
 
 test('keyboard reaches the first state and Enter opens it', async ({ page }) => {
+  // Sixty sequential key presses are cheap alone and expensive with twelve workers.
+  test.slow();
   await page.goto('/orar');
 
-  const first = page.getByRole('button', { name: 'Ansiedade', exact: true });
+  // Prove the page is interactive before trusting a key sequence: a Tab pressed during
+  // hydration lands in a DOM that is about to be replaced, and the order shifts.
+  const theme = page.getByRole('button', { name: /tema/i });
+  const before = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await theme.click();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.classList.contains('dark')))
+    .toBe(!before);
+  await theme.click();
+
+  // The probe left focus on the theme button; clear it so the walk starts at the document.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+
+  const first = page.getByRole('button', { name: /^Ansiedade/ });
+
+  // One Tab per step from the top of the document. The assertion is reachability, not
+  // which element a particular browser focuses first.
   let reached = false;
-  for (let presses = 0; presses < 40 && !reached; presses++) {
+  let presses = 0;
+  for (; presses < 40 && !reached; presses++) {
     await page.keyboard.press('Tab');
-    reached = await first.evaluate((element) => element === document.activeElement);
+    reached = await page.evaluate(() =>
+      (document.activeElement?.textContent ?? '').trim().startsWith('Ansiedade')
+    );
   }
-  expect(reached).toBe(true);
+  expect(reached, `reached after ${presses} Tab presses`).toBe(true);
 
   await page.keyboard.press('Enter');
   await expect(first).toHaveAttribute('aria-expanded', 'true');
@@ -65,7 +86,7 @@ test('no horizontal overflow at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/orar');
 
-  await page.getByRole('button', { name: 'Ansiedade', exact: true }).click();
+  await page.getByRole('button', { name: /^Ansiedade/ }).click();
   await expect(page.locator('#orar-ansiedade-prayer')).toBeVisible();
 
   const overflow = await page.evaluate(

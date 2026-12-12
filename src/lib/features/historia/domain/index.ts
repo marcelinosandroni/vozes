@@ -5,12 +5,26 @@ import { patriarcas } from './eras/02-patriarcas';
 import { exodo } from './eras/03-exodo';
 import { conquista } from './eras/04-conquista';
 import { reino } from './eras/05-reino';
+import { profetas } from './eras/06-profetas';
+import { exilio } from './eras/07-exilio';
+import { retorno } from './eras/08-retorno';
+import { silencio } from './eras/09-silencio';
 
 /**
  * A later delivery adds one import and one spread. Nothing else here changes,
  * so `deliveredEras` can never claim an era whose stations do not exist.
  */
-export const stations: Station[] = [...primordios, ...patriarcas, ...exodo, ...conquista, ...reino];
+export const stations: Station[] = [
+  ...primordios,
+  ...patriarcas,
+  ...exodo,
+  ...conquista,
+  ...reino,
+  ...profetas,
+  ...exilio,
+  ...retorno,
+  ...silencio
+];
 
 export const deliveredEras: Era[] = eras.filter((era) =>
   stations.some((station) => station.era === era.id)

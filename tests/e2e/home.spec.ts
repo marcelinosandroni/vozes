@@ -3,11 +3,14 @@ import { expect, test } from '@playwright/test';
 test('home shows the verse of the day and the three ways in', async ({ page }) => {
   await page.goto('/');
 
+  const main = page.getByRole('main');
+
   await expect(page.getByRole('heading', { level: 1, name: 'Hoje' })).toBeVisible();
   await expect(page.getByRole('blockquote')).toBeVisible();
-  await expect(page.getByRole('link', { name: /ler/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /orar/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: /memorizar/i })).toBeVisible();
+  // Scoped to main: the rail carries an "Orar" link too, and a global query would match both.
+  await expect(main.getByRole('link', { name: /ler/i })).toBeVisible();
+  await expect(main.getByRole('link', { name: /orar/i })).toBeVisible();
+  await expect(main.getByRole('link', { name: /memorizar/i })).toBeVisible();
 
   await page.screenshot({ path: 'tests/e2e/screenshots/home.png', fullPage: true });
 });
