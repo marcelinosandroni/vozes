@@ -5,9 +5,29 @@
 
 export type TraditionKey = 'catholic' | 'protestant' | 'orthodox';
 
+/** A theme with how many questions carry it: what the filter row prints. */
+export type ThemeCount = { key: ThemeKey; label: string; count: number };
+
+/**
+ * A question belongs to one or two themes. Sixty questions in a single list is a wall;
+ * the theme is the shelf the reader walks to, not a judgement on the question.
+ */
+export type ThemeKey =
+  | 'dor'
+  | 'luto'
+  | 'duvida'
+  | 'corpo'
+  | 'igreja'
+  | 'escritura'
+  | 'oracao'
+  | 'relacoes'
+  | 'dinheiro'
+  | 'violencia';
+
 export type Question = {
   id: string;
   question: string;
+  themes: ThemeKey[];
   catholic: string;
   protestant: string;
   orthodox: string;
@@ -22,9 +42,23 @@ export const TRADITIONS: ReadonlyArray<{ key: TraditionKey; label: string }> = [
   { key: 'orthodox', label: 'Ortodoxa' }
 ];
 
+export const THEMES: ReadonlyArray<{ key: ThemeKey; label: string }> = [
+  { key: 'dor', label: 'Dor e sofrimento' },
+  { key: 'luto', label: 'Morte e luto' },
+  { key: 'duvida', label: 'Fé e dúvida' },
+  { key: 'corpo', label: 'Corpo e desejo' },
+  { key: 'relacoes', label: 'Família e relações' },
+  { key: 'igreja', label: 'Igreja e autoridade' },
+  { key: 'escritura', label: 'Bíblia e doutrina' },
+  { key: 'oracao', label: 'Oração e silêncio' },
+  { key: 'dinheiro', label: 'Dinheiro e trabalho' },
+  { key: 'violencia', label: 'Violência e justiça' }
+];
+
 export const QUESTIONS: Question[] = [
   {
     id: 'deus-existe',
+    themes: ['duvida'],
     question: 'Será que Deus existe mesmo?',
     catholic:
       'A Igreja Católica não trata a existência de Deus como evidência matemática, e sim como encontro. O Concílio Vaticano I ensina que a razão pode conhecer o Criador a partir das criaturas, mas o caminho comum é a experiência de quem reza. Tomás de Aquino propôs cinco vias, nunca provas que dispensem a fé. A dúvida honesta não é pecado aqui.',
@@ -38,6 +72,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'sofrimento',
+    themes: ['dor', 'duvida'],
     question: 'Por que Deus permite que coisas ruins aconteçam com gente boa?',
     catholic:
       'A Igreja Católica não explica o mal, ela o atravessa com a cruz. João Paulo II, em Salvifici Doloris, escreve que Cristo não responde à pergunta por quê, mas entra no sofrimento humano e o torna redentor. Jó continua sem resposta direta. O sofrimento não é declarado vontade de Deus, e a Igreja admite que o mistério permanece.',
@@ -51,6 +86,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'suicidio',
+    themes: ['dor'],
     question: 'Estou pensando em me matar. O que a fé diz?',
     catholic:
       'A Igreja Católica tradicionalmente negava sepultura cristã a quem morria por suicídio, mas o Catecismo atual pede compaixão: doença, medo ou desespero podem retirar a responsabilidade plena. A vida é dom recebido, não propriedade. O centro não é a culpa, é o cuidado. Procure ajuda concreta, hoje, e deixe alguém saber.',
@@ -69,6 +105,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'homossexualidade',
+    themes: ['corpo', 'igreja'],
     question: 'Sou gay. Posso ser cristão?',
     catholic:
       'O Catecismo pede respeito, acolhida e ausência de discriminação, chama as pessoas homossexuais a uma castidade que considera vocação e ensina que a tendência não é pecado. Documentos recentes insistem em acolher com respeito. A posição oficial mantém relações homoafetivas fora da moral católica. O vínculo da pessoa com Deus não está em julgamento por outra pessoa.',
@@ -86,6 +123,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'inferno',
+    themes: ['luto', 'escritura'],
     question: 'Um Deus de amor pode mandar alguém para o inferno para sempre?',
     catholic:
       'O Catecismo define o inferno como autoexclusão de Deus, escolha livre e definitiva, não vingança divina. A Igreja afirma a existência do inferno, mas nunca declarou uma pessoa concreta condenada. Hans Urs von Balthasar e outros católicos escreveram sobre a esperança de que ninguém se perca. A doutrina convive com essa esperança.',
@@ -99,6 +137,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'divorcio',
+    themes: ['relacoes', 'igreja'],
     question: 'Meu casamento acabou. Estou fora da igreja?',
     catholic:
       'A Igreja Católica não admite divórcio sacramental entre batizados, mas distingue separação de declaração de nulidade: o casamento que nunca existiu validamente pode ser declarado nulo. Amoris Laetitia pede acompanhamento caso a caso. Quem se separou não é excomungado e continua convidado à vida sacramental, com discernimento.',
@@ -112,6 +151,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'dinheiro',
+    themes: ['dinheiro'],
     question: 'Posso ser cristão e querer ficar rico?',
     catholic:
       'O ensinamento católico não condena a riqueza em si, mas o apego e o uso injusto. A Doutrina Social fala do destino universal dos bens e critica o consumismo. Francisco insiste que o dinheiro deve servir, não governar. O problema não é a conta bancária, é o que ela faz com a pessoa.',
@@ -125,6 +165,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ciencia',
+    themes: ['duvida', 'escritura'],
     question: 'A ciência não tornou a fé desnecessária?',
     catholic:
       'A Igreja Católica sustenta que fé e razão têm campos distintos e se buscam. Tomás de Aquino já dizia que a graça não destrói a natureza. Galileu é o contraexemplo que a Igreja admite e estuda. A evolução é compatível com a criação, segundo a Igreja. O conflito entre ciência e fé não é doutrina católica.',
@@ -142,6 +183,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'outras-religioes',
+    themes: ['igreja', 'escritura'],
     question: 'Quem segue outra religião está perdido?',
     catholic:
       'O Concílio Vaticano II mudou o tom: Nostra Aetate afirma que as religiões contêm raios de verdade e que a Igreja reconhece o que há de bom e santo nelas. O Catecismo diz que quem, sem culpa, não conhece Cristo pode ser salvo. O batismo de desejo e a misericórdia de Deus são reais.',
@@ -155,6 +197,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'predestinacao',
+    themes: ['duvida', 'escritura'],
     question: 'Se Deus já sabe, minha escolha vale algo?',
     catholic:
       'A Igreja Católica ensina graça e liberdade juntas: Deus predestina em Cristo, mas a pessoa coopera e pode resistir. Agostinho e a tradição posterior evitaram tanto o fatalismo quanto o pelagianismo. O Catecismo fala de dom gratuito e resposta livre, sem resolver a tensão entre os dois.',
@@ -168,6 +211,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'maria',
+    themes: ['escritura', 'igreja'],
     question: 'Por que os católicos rezam para Maria?',
     catholic:
       'A Igreja Católica distingue adoração, devida a Deus, de veneração, dirigida a Maria e aos santos. Maria é Theotokos, Mãe de Deus, definida em Éfeso e Calcedônia, e a oração pede sua intercessão, como se pede a um amigo vivo. A Imaculada Conceição e a Assunção são dogmas católicos.',
@@ -181,6 +225,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'santos',
+    themes: ['oracao'],
     question: 'Faz sentido pedir ajuda a alguém que já morreu?',
     catholic:
       'A comunhão dos santos inclui a Igreja peregrina e a celeste: pedir intercessão não é consultar mortos, é pedir oração, como se pede a um irmão. Os santos são canonizados pela Igreja e oferecidos como modelo. A prática está na tradição antiga e nas inscrições das catacumbas.',
@@ -194,6 +239,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'purgatorio',
+    themes: ['luto'],
     question: 'E se eu morrer com coisas por resolver?',
     catholic:
       'O purgatório não é segunda chance: é purificação final de quem morre em graça mas imperfeito no amor. A doutrina se apoia em 2 Macabeus 12, em 1 Coríntios 3 e na prática antiga de orar pelos mortos. A Igreja não define sua duração nem sua forma. As indulgências tocam esse tema.',
@@ -207,6 +253,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'mulheres-no-ministerio',
+    themes: ['igreja'],
     question: 'Por que mulher não pode ser pastora ou padre?',
     catholic:
       'A Igreja Católica reserva o ministério ordenado a homens, decisão reafirmada por João Paulo II em Ordinatio Sacerdotalis como definitiva. O argumento é sacramental e cristológico, não de capacidade. Mulheres governam dioceses, lecionam, dirigem congregações e são maioria nas ordens religiosas.',
@@ -220,6 +267,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'violencia-no-antigo-testamento',
+    themes: ['violencia', 'escritura'],
     question: 'Como adorar um Deus que manda matar?',
     catholic:
       'A Igreja lê o Antigo Testamento à luz de Cristo e reconhece textos de violência como produto de um povo em guerra, não como ordem para hoje. O Catecismo condena a guerra de agressão e afirma que a leitura literal de passagens violentas já foi rejeitada. A revelação é progressiva.',
@@ -233,6 +281,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'duvida',
+    themes: ['duvida'],
     question: 'Tenho dúvidas. Isso me tira da fé?',
     catholic:
       'Dúvida não é o oposto da fé, é parte do seu exercício. A Igreja distingue dúvida voluntária e involuntária, tentação de pecado, e Teresa de Ávila descreveu noites escuras. A fé busca entender, e a dúvida pode ser honesta e fértil. Quem duvida não está automaticamente excluído.',
@@ -246,6 +295,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'solidao',
+    themes: ['dor', 'relacoes'],
     question: 'Estou sozinho há anos. Deus se importa?',
     catholic:
       'A Igreja reconhece a solidão como sofrimento real e não a trata como falta de fé. A comunhão dos santos é a resposta teológica, mas a Igreja também se organiza em paróquias, comunidades e visitas. Jesus viveu a solidão do Getsêmani. A doutrina não substitui presença: requer gente.',
@@ -259,6 +309,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'perdao',
+    themes: ['relacoes'],
     question: 'Preciso perdoar quem me feriu?',
     catholic:
       'O perdão é exigência evangélica, mas a Igreja distingue perdão de reconciliação e de confiança. Perdoar não é dizer que não houve dano, nem exige retomar o vínculo, e não apaga consequências legais. O sacramento pede contrição do ofensor. O perdão pode levar tempo e acompanhamento.',
@@ -272,6 +323,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'luto',
+    themes: ['luto'],
     question: 'Como seguir quando alguém que amo morre?',
     catholic:
       'A Igreja não pede que se enterre o luto, e sim que se espere na ressurreição. A liturgia dos mortos mantém o nome e a memória. O luto é lido como amor que ainda procura, e a oração pelos mortos é prática católica. Nada obriga a sentir alegria imediata.',
@@ -285,6 +337,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'vicio',
+    themes: ['dor', 'corpo'],
     question: 'Estou preso em um vício. Deus me abandona?',
     catholic:
       'A Igreja trata o vício como doença com dimensão moral, e o Catecismo insiste na dignidade de quem sofre e na necessidade de tratamento. Não é pecado ser doente, e a liberdade está reduzida. Grupos, acompanhamento e confissão caminham juntos. A misericórdia é oferecida antes de qualquer condição.',
@@ -298,6 +351,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'raiva-de-deus',
+    themes: ['oracao'],
     question: 'Estou com raiva de Deus. Posso falar isso?',
     catholic:
       'A tradição católica tem salmos de raiva e os lê na liturgia. Jeremias acusou Deus de o enganar, e Jó discutiu sem ser condenado. A Igreja não trata a raiva honesta como blasfêmia: o problema é a amargura que se fecha. Falar com Deus o que se sente é oração, não pecado.',
@@ -311,6 +365,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'sexualidade',
+    themes: ['corpo'],
     question: 'Fora do casamento, pode?',
     catholic:
       'A doutrina católica reserva a relação sexual ao casamento aberto à vida e chama de pecado as relações fora dele, distinguindo gravidade e circunstâncias. A Igreja fala de castidade como virtude para todos. Documentos recentes insistem em diálogo, não em julgamento. A confissão é o lugar do caso concreto.',
@@ -324,6 +379,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'genero',
+    themes: ['corpo'],
     question: 'Não me identifico com o gênero que me deram. Isso é pecado?',
     catholic:
       'A Igreja Católica ensina que o sexo biológico é dado da criação e critica as teorias de gênero em documentos como Ele as criou homem e mulher, de 2019. Ao mesmo tempo, pede respeito a quem não se reconhece no gênero atribuído e condena a violência contra pessoas trans.',
@@ -337,6 +393,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'aborto',
+    themes: ['corpo', 'violencia'],
     question: 'O aborto é sempre pecado?',
     catholic:
       'A tradição católica condena o aborto provocado como morte de um inocente e ensina que a vida é sagrada desde a concepção. O Catecismo trata também do perdão a quem o pratica, com misericórdia. A Igreja reconhece que a mulher precisa ser acompanhada, não apenas julgada.',
@@ -350,6 +407,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'guerra',
+    themes: ['violencia'],
     question: 'Um cristão pode matar em guerra?',
     catholic:
       'A Igreja aceita a guerra justa com condições estritas, desde Agostinho, e exige legítima defesa, proporcionalidade e proteção de civis. João Paulo II e Francisco criticaram a ideia na prática. O catecismo orienta a recusa de ordens que ferem a consciência, mesmo sob uniforme.',
@@ -363,6 +421,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'escravidao-na-biblia',
+    themes: ['violencia', 'escritura'],
     question: 'A Bíblia autoriza escravidão?',
     catholic:
       'A Bíblia pressupõe a escravidão e a regula, e a Igreja também demorou a condená-la. A Doutrina Social atual a considera intrinsecamente má e um atentado à dignidade humana. A leitura católica reconhece o texto como antiguidade, e a Igreja pediu perdão por sua própria parte histórica.',
@@ -376,6 +435,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'milagres-hoje',
+    themes: ['oracao', 'duvida'],
     question: 'Deus ainda faz milagres?',
     catholic:
       'A Igreja reconhece milagres e exige investigação: a Congregação para as Causas dos Santos examina com médicos, e a maioria dos candidatos é descartada. Milagre não substitui tratamento. A Igreja distingue milagre de coincidência e insiste que a fé não depende do próximo sinal.',
@@ -389,6 +449,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'oracao-sem-resposta',
+    themes: ['oracao'],
     question: 'Rezo há anos e nada muda. Deus me ouve?',
     catholic:
       'A Igreja ensina que a oração nunca é perdida e distingue o pedido atendido da resposta diferente: o dom do Espírito, a conversão, o consolo. Teresa de Ávila falou de oração que parece seca. Muitos católicos leem o silêncio como purificação, não como recusa.',
@@ -402,6 +463,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ferida-na-igreja',
+    themes: ['igreja'],
     question: 'Fui machucado pela igreja. Como confiar de novo?',
     catholic:
       'Os abusos e o encobrimento são crimes, e a Igreja reconhece a ferida; o próprio papa pediu perdão, e há estruturas de denúncia, muitas delas ainda lentas. A instituição não é a fé. Quem foi ferido pode procurar comunidade, denunciar os fatos e buscar acompanhamento, sem obrigação de voltar.',
@@ -415,6 +477,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'silencio-de-deus',
+    themes: ['oracao', 'duvida'],
     question: 'Por que Deus não fala mais comigo?',
     catholic:
       'A tradição católica conhece a noite escura de João da Cruz e ensina que a ausência sentida não é ausência real. Deus fala pela Escritura, pelos sacramentos, pelos pobres e pela igreja. A oração contemplativa amadurece justamente quando não há consolação. Nada obriga a resolver o silêncio.',
@@ -428,6 +491,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'cremacao',
+    themes: ['luto'],
     question: 'Posso cremar meu pai?',
     catholic:
       'A Igreja Católica permite a cremação desde 1963 e não a vê como obstáculo à ressurreição, desde que não expresse negação da fé no corpo ressuscitado. A preferência histórica pela sepultura permanece como sinal de esperança. As cinzas devem ser guardadas em lugar de culto. O rito fúnebre continua sendo celebrado.',
@@ -445,6 +509,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ceu',
+    themes: ['luto'],
     question: 'Como é o céu? Vou reconhecer minha família?',
     catholic:
       'A Igreja Católica fala do céu como comunhão de amor diante de Deus, não como lugar num mapa. O Catecismo descreve visão de Deus e convivência com Cristo e com os santos. As imagens de banquete e de jardim são lidas como símbolos, porque o olho não viu o que está preparado. O encontro com quem amamos é esperado, sem certeza do como.',
@@ -458,6 +523,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'juizo',
+    themes: ['luto'],
     question: 'O que acontece quando eu morrer? Vou ser julgado?',
     catholic:
       'A Igreja Católica ensina um juízo particular logo após a morte e um juízo final no fim da história, quando tudo for revelado. O critério é o amor concreto: Mateus 25 fala de alimentar, visitar e acolher. Não se trata de contabilidade de erros, e sim de encontro com a verdade da própria vida. A misericórdia é oferecida até o fim.',
@@ -471,6 +537,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ressurreicao-do-corpo',
+    themes: ['luto'],
     question: 'Meu corpo volta? A doença volta com ele?',
     catholic:
       'A fé católica na ressurreição da carne está no Credo e não significa o retorno do corpo doente e mortal: Paulo fala de corpo espiritual, transformado. O que ressuscita é a pessoa inteira, na sua identidade, sem a corrupção da morte. A Igreja enterra os mortos na esperança, e a liturgia chama a morte de passagem.',
@@ -484,6 +551,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'filho-que-morreu',
+    themes: ['luto'],
     question: 'Enterrei meu filho pequeno. Ele está com Deus?',
     catholic:
       'A Igreja Católica abandonou o limbo como doutrina segura: o Catecismo confia as crianças não batizadas à misericórdia de Deus, e o funeral infantil é celebrado com esperança. Nada obriga a afirmar a condenação de uma criança. Os pais são acompanhados, não julgados. O silêncio de Deus doeu em muitos pais, e a Igreja não o explica.',
@@ -501,6 +569,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'igreja-verdadeira',
+    themes: ['igreja', 'escritura'],
     question: 'Qual igreja é a certa?',
     catholic:
       'A Igreja Católica se entende como a Igreja de Cristo, que subsiste nela, e reconhece elementos verdadeiros nas outras comunidades. O Concílio Vaticano II fala de graça e de verdade fora das fronteiras visíveis. A Igreja não declara perdidos os que estão fora. A pergunta honesta não é qual instituição ganha, e sim onde a pessoa encontra Cristo.',
@@ -514,6 +583,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'biblia-alterada',
+    themes: ['escritura'],
     question: 'A Bíblia que eu leio foi alterada pelo caminho?',
     catholic:
       'A Igreja Católica não nega a história do texto: reconhece cópias, variantes e traduções, e por isso mantém estudos críticos e a Vulgata revisada. A inspiração é do texto, e a Igreja confia na transmissão. As diferenças entre manuscritos são conhecidas e não atingem o essencial da fé. A tradução precisa ser fiel, não secreta.',
@@ -527,6 +597,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'biblia-interpretacao',
+    themes: ['escritura'],
     question: 'Cada um lê a Bíblia como quer?',
     catholic:
       'A Igreja Católica insiste que a Escritura se lê na comunidade e na Tradição, não no gosto pessoal. O Catecismo pede atenção ao gênero literário, ao contexto e à unidade de toda a Bíblia. A interpretação privada existe, mas não é norma. O sensus fidei do povo de Deus pesa na leitura.',
@@ -540,6 +611,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'imagens',
+    themes: ['igreja'],
     question: 'Por que tem imagem na igreja se a Bíblia proíbe?',
     catholic:
       'A Igreja Católica distingue ídolo de imagem: o ídolo é adorado como divindade, a imagem é venerada como sinal, e a adoração é só de Deus. O Segundo Concílio de Niceia defendeu as imagens contra os iconoclastas. A cruz e os santos apontam para Cristo, não o substituem. O risco de superstição é reconhecido e corrigido.',
@@ -553,6 +625,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'confissao',
+    themes: ['igreja', 'escritura'],
     question: 'Preciso confessar a um padre para Deus me perdoar?',
     catholic:
       'A Igreja Católica ensina que Deus perdoa e que a confissão sacramental é o modo ordinário desse perdão, com absolvição do ministro. O Catecismo pede contrição, confissão e reparação. O sigilo é absoluto. Quem não pode ir a um padre não está proibido de pedir perdão a Deus diretamente.',
@@ -566,6 +639,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'eucaristia',
+    themes: ['igreja'],
     question: 'O pão e o vinho são mesmo o corpo de Cristo?',
     catholic:
       'A Igreja Católica ensina a transubstanciação: as aparências permanecem, e a realidade do pão e do vinho se torna Cristo. O Concílio de Trento formulou essa doutrina contra leituras apenas simbólicas. A presença é chamada real, não metafórica. A comunhão exige discernimento e não é prêmio de perfeitos.',
@@ -579,6 +653,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'batismo-infantil',
+    themes: ['igreja', 'relacoes'],
     question: 'Batizar meu bebê vale alguma coisa?',
     catholic:
       'A Igreja Católica batiza crianças desde a antiguidade, apoiada na prática da casa inteira batizada nos Atos e na leitura de que o batismo é dom antes de ser resposta. Os pais assumem a educação na fé. O rito não salva por magia, e a Igreja pede compromisso real da família.',
@@ -592,6 +667,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'linguas',
+    themes: ['oracao'],
     question: 'Preciso falar em línguas para provar que tenho o Espírito?',
     catholic:
       'O catolicismo reconhece carismas, inclusive línguas, na Renovação Carismática, mas não os torna sinal obrigatório do Espírito. Paulo já advertia que nem todos falam em línguas, em 1 Coríntios 12. O fruto do Espírito é o critério, e ele é moral, não espetacular. Ninguém é menos cristão por não falar.',
@@ -605,6 +681,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'dizimo',
+    themes: ['dinheiro', 'igreja'],
     question: 'Dez por cento é obrigação para o cristão?',
     catholic:
       'A Igreja Católica não impõe o dízimo do Antigo Testamento como lei, e sim pede sustento da igreja e partilha com os pobres, segundo a consciência. O Catecismo fala do dever de socorrer os necessitados. A generosidade é medida pelo amor, não por percentual fixo. Abusos na cobrança já foram denunciados.',
@@ -618,6 +695,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'contracepcao',
+    themes: ['corpo', 'relacoes'],
     question: 'Posso usar anticoncepcional?',
     catholic:
       'A Igreja Católica ensina que todo ato conjugal deve permanecer aberto à vida e por isso recusa métodos artificiais, admitindo os naturais. A Humanae Vitae formulou essa posição em 1968, e muitos teólogos discordaram publicamente. O confessionário acompanha o casal concreto. A Igreja não trata quem usa como excluído.',
@@ -631,6 +709,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'trabalho-demais',
+    themes: ['dinheiro'],
     question: 'Trabalhar demais é pecado?',
     catholic:
       'A Igreja Católica valoriza o trabalho e critica o excesso que destrói a pessoa: a Doutrina Social fala do descanso como direito e do trabalho como meio, não como fim. João Paulo II escreveu sobre o trabalho humano sem divinizá-lo. O descanso dominical protege o culto e a família. Os dois precisam ser defendidos.',
@@ -644,6 +723,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'burnout',
+    themes: ['dor', 'dinheiro'],
     question: 'Estou esgotado e não consigo nem rezar. Deus cobra de mim?',
     catholic:
       'A Igreja Católica reconhece o esgotamento como condição humana e não como falta de fé. O Catecismo fala do cuidado com a saúde e do descanso. Elias foi alimentado por um anjo antes de continuar, em 1 Reis 19. A oração pode ser curta, e o repouso faz parte do dever.',
@@ -657,6 +737,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'recaida',
+    themes: ['dor', 'corpo'],
     question: 'Depois de anos limpo, bebi de novo. Perdi tudo?',
     catholic:
       'A Igreja Católica trata a recaída como parte possível da doença e não como sentença: o sacramento da reconciliação está aberto, e o Catecismo pede paciência com quem cai. Não há número de quedas que encerre a misericórdia. O tratamento continua, e a vergonha não é método pastoral.',
@@ -670,6 +751,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'culpa',
+    themes: ['dor', 'oracao'],
     question: 'Não consigo me perdoar. Deus já me perdoou?',
     catholic:
       'A Igreja Católica distingue o perdão de Deus, oferecido no sacramento, da ferida psicológica que continua doendo. O Catecismo insiste na contrição e na reparação, sem exigir que a pessoa se sinta bem imediatamente. Escrúpulos e culpa doentia têm acompanhamento próprio. A absolvição não depende do sentimento.',
@@ -683,6 +765,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'perdao-ao-pai',
+    themes: ['relacoes', 'dor'],
     question: 'Meu pai me feriu a vida toda. Preciso perdoar?',
     catholic:
       'A Igreja Católica prega o perdão como caminho de libertação, mas distingue perdoar de reconciliar e de confiar. Perdoar não apaga o dano nem exige convivência, e a denúncia de abuso é legítima. O perdão pode levar anos e ser acompanhado. Ninguém é obrigado a fingir que não houve.',
@@ -696,6 +779,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'abuso-espiritual',
+    themes: ['igreja', 'violencia'],
     question: 'Meu líder usava Deus para me controlar. Isso é normal?',
     catholic:
       'A Igreja Católica reconhece o abuso espiritual como abuso de poder e de consciência, e documentos recentes o tratam como crime, não como excesso de zelo. Direção espiritual não pode substituir a vontade da pessoa. A denúncia é legítima, e o sigilo não protege o abusador. A autoridade é serviço, não domínio.',
@@ -709,6 +793,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'depressao',
+    themes: ['corpo', 'dor'],
     question: 'Estou deprimido. É falta de fé?',
     catholic:
       'A Igreja Católica trata a depressão como doença que exige tratamento, e não como castigo ou falta de fé. Santos como João da Cruz descreveram noites longas, mas a Igreja distingue a noite espiritual da doença clínica. O Catecismo pede cuidado com os doentes. Remédio não é falta de confiança.',
@@ -722,6 +807,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'ansiedade',
+    themes: ['dor', 'oracao'],
     question: 'Tenho crises de ansiedade. Onde está Deus no meio disso?',
     catholic:
       'A Igreja Católica não trata a ansiedade como pecado nem como falta de confiança: reconhece a dimensão clínica e pede cuidado com a saúde mental. Pedro escreve para lançar sobre Deus a ansiedade, em 1 Pedro 5. A oração pode acalmar, e o tratamento também é caminho. Os dois não competem.',
@@ -735,6 +821,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'celibato',
+    themes: ['relacoes', 'corpo'],
     question: 'E se eu nunca casar? Vou ficar incompleto?',
     catholic:
       'A Igreja Católica ensina que o celibato é dom e não defeito, e que a virgindade consagrada é caminho de plenitude. O casamento não é obrigação de todos. Ao mesmo tempo, a Igreja reconhece a solidão de quem deseja casar e não encontra. O valor da pessoa não depende do estado civil.',
@@ -748,6 +835,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'casamento-misto',
+    themes: ['relacoes', 'igreja'],
     question: 'Meu marido não crê. Isso condena o casamento?',
     catholic:
       'A Igreja Católica tem normas sobre casamento misto, e o Código pede licença e compromisso dos cônjuges católicos. Mas Paulo escreve aos Coríntios que o cônjuge que crê não deve abandonar o que não crê. A Igreja não manda separar. O diálogo e o respeito são a regra.',
@@ -761,6 +849,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'criar-filho-na-fe',
+    themes: ['relacoes', 'igreja'],
     question: 'Como crio meu filho na fé sem impor?',
     catholic:
       'A Igreja Católica fala da família como primeira escola da fé e insiste que a educação religiosa é dever dos pais, mas ensina também que a fé não pode ser imposta: o Catecismo trata a liberdade religiosa como direito. A criança deve conhecer, e depois escolher. O testemunho vale mais que o discurso.',
@@ -774,6 +863,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'tatuagem',
+    themes: ['corpo', 'escritura'],
     question: 'Tatuagem é pecado?',
     catholic:
       'A Igreja Católica não proíbe tatuagem, e sim o que fere a dignidade e a saúde. A passagem do Levítico sobre marcas no corpo é lida no contexto das práticas rituais dos povos vizinhos. O Catecismo pede respeito ao corpo. A decisão fica com a consciência e com o contexto cultural.',
@@ -787,6 +877,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'alcool',
+    themes: ['corpo'],
     question: 'Cristão pode beber?',
     catholic:
       'O catolicismo não proíbe o vinho e o usa na missa, mas condena a embriaguez, que destrói a liberdade e fere o próximo. O Catecismo fala da temperança como virtude. A Igreja reconhece o alcoolismo como doença e pede cuidado. O limite é o dano, não a taça.',
@@ -800,6 +891,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'sabado',
+    themes: ['escritura', 'igreja'],
     question: 'Por que o domingo e não o sábado?',
     catholic:
       'A Igreja Católica reúne no primeiro dia da semana desde os apóstolos, por ser o da ressurreição, e fala do domingo como dia do Senhor. A obrigação dominical vem da tradição apostólica, não do sábado judaico. O sábado permanece sinal da aliança. O domingo é celebração, não troca arbitrária.',
@@ -813,6 +905,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'diabo',
+    themes: ['escritura', 'duvida'],
     question: 'O diabo existe mesmo?',
     catholic:
       'A Igreja Católica afirma a existência do demônio como criatura pessoal que se recusou a Deus, e o Catecismo pede realismo, não superstição. A ação atribuída a ele é tentação e engano, nunca poder igual ao de Deus. O exorcismo existe, é regulado e exige avaliação psiquiátrica. A maioria dos males vem de escolhas humanas.',
@@ -863,4 +956,17 @@ export function findQuestion(id: string, questions: Question[] = QUESTIONS): Que
 /** Crisis routes must show help before any theology. */
 export function isCrisis(question: Question): boolean {
   return question.crisis === true;
+}
+
+/** Only the chosen theme's questions, in corpus order. */
+export function questionsOfTheme(theme: ThemeKey, questions: Question[] = QUESTIONS): Question[] {
+  return questions.filter((item) => item.themes.includes(theme));
+}
+
+/** Every theme with its count, so the filter row can never claim a number it cannot show. */
+export function themeCounts(questions: Question[] = QUESTIONS): ThemeCount[] {
+  return THEMES.map((theme) => ({
+    ...theme,
+    count: questionsOfTheme(theme.key, questions).length
+  }));
 }

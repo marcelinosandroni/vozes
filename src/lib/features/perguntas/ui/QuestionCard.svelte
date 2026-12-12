@@ -33,6 +33,7 @@
     font-family: var(--font-sans);
     font-size: 0.98rem;
     line-height: 1.45;
+    box-shadow: 0 14px 30px -26px color-mix(in oklab, var(--color-ink) 55%, transparent);
   }
 
   .card:hover {

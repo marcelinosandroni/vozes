@@ -5,18 +5,40 @@
     TRADITIONS,
     findQuestion,
     isCrisis,
-    searchQuestions
+    questionsOfTheme,
+    searchQuestions,
+    themeCounts,
+    type ThemeKey
   } from '$features/perguntas/domain/questions';
   import QuestionCard from '$features/perguntas/ui/QuestionCard.svelte';
+  import ThemeBar from '$features/perguntas/ui/ThemeBar.svelte';
   import TraditionColumn from '$features/perguntas/ui/TraditionColumn.svelte';
+  import Crest from '$shared/ui/Crest.svelte';
 
   let query = $state('');
+  let theme = $state<ThemeKey | null>(null);
   let selectedId = $state<string | null>(null);
   let heading: HTMLElement | undefined = $state();
   let list: HTMLElement | undefined = $state();
 
-  const results = $derived(searchQuestions(query));
+  const counting = themeCounts();
+  const searching = $derived(query.trim() !== '');
+
+  /**
+   * Two ways in, never mixed: a search looks at all sixty questions and ignores the theme,
+   * a theme narrows the list and ignores the search. The bar says which one is in charge.
+   */
+  const visible = $derived(
+    searching ? searchQuestions(query) : theme ? questionsOfTheme(theme) : QUESTIONS
+  );
+
   const selected = $derived(selectedId ? findQuestion(selectedId) : undefined);
+
+  /** Choosing a theme ends a search, so what the reader sees is what the filter promised. */
+  function pickTheme(next: ThemeKey | null) {
+    theme = next;
+    if (next) query = '';
+  }
 
   async function open(id: string) {
     selectedId = id;
@@ -49,7 +71,8 @@
 
 <svelte:window {onkeydown} />
 
-<header class="head">
+<header class="head rise">
+  <Crest />
   <p class="verse-ref">Perguntas honestas</p>
   <h1>Perguntas</h1>
   <p class="lede">
@@ -124,18 +147,32 @@
     />
   </form>
 
+  <p class="ornament" aria-hidden="true">✦</p>
+
+  <ThemeBar
+    themes={counting}
+    value={theme}
+    total={QUESTIONS.length}
+    {searching}
+    onselect={pickTheme}
+  />
+
   <p class="count" aria-live="polite">
-    {results.length}
+    {visible.length}
     de
     {QUESTIONS.length}
     perguntas
   </p>
 
-  {#if results.length === 0}
-    <p class="empty">Nada encontrado para “{query}”. Tente outra palavra.</p>
+  {#if visible.length === 0}
+    {#if searching}
+      <p class="empty">Nada encontrado para “{query}”. Tente outra palavra.</p>
+    {:else}
+      <p class="empty">Nenhuma pergunta neste tema. Escolha outro.</p>
+    {/if}
   {:else}
     <ul class="list" bind:this={list}>
-      {#each results as question (question.id)}
+      {#each visible as question (question.id)}
         <li>
           <QuestionCard {question} onopen={open} />
         </li>
@@ -189,6 +226,10 @@
     margin: 0 0 18px;
     font-size: 0.8rem;
     color: var(--color-muted);
+  }
+
+  .ornament {
+    margin: 2px 0 10px;
   }
 
   .empty {
