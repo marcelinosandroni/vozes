@@ -1,5 +1,5 @@
 /**
- * Honest questions, part 1 — thirty questions, three traditions, equal weight.
+ * Honest questions — sixty questions, three traditions, equal weight.
  * The app never picks a winner: every divergence is named and left open.
  */
 
@@ -425,6 +425,404 @@ export const QUESTIONS: Question[] = [
     unanswered:
       'Nenhuma tradição sabe por que algumas pessoas ouvem respostas identificáveis e outras não, nem dá uma medida para a noite escura. Aqui as tradições divergem sobre o que se deve esperar da oração.',
     references: ['1 Reis 19:12', 'Salmo 22:1', 'João da Cruz, Noite Escura']
+  },
+  {
+    id: 'cremacao',
+    question: 'Posso cremar meu pai?',
+    catholic:
+      'A Igreja Católica permite a cremação desde 1963 e não a vê como obstáculo à ressurreição, desde que não expresse negação da fé no corpo ressuscitado. A preferência histórica pela sepultura permanece como sinal de esperança. As cinzas devem ser guardadas em lugar de culto. O rito fúnebre continua sendo celebrado.',
+    protestant:
+      'O protestantismo não tem regra única. A Reforma herdou a sepultura como testemunho da ressurreição, mas a maioria das denominações aceita a cremação como decisão prática e legítima. O que importa, dizem os pastores, é o corpo ter sido tratado com dignidade. Não há texto que a proíba.',
+    orthodox:
+      'A ortodoxia em geral prefere a sepultura e trata o corpo como templo do Espírito, mas várias jurisdições permitem a cremação quando a lei local a impõe. O rito e a oração pelos mortos não dependem do destino do corpo. Os bispos pedem que a escolha não negue a ressurreição.',
+    unanswered:
+      'Nenhuma tradição afirma que a cremação mude o destino de quem morreu, nem sabe como se dá a ressurreição do corpo. Aqui as tradições divergem sobre quanto a sepultura ainda é testemunho.',
+    references: [
+      '1 Coríntios 15:42-44',
+      'Gênesis 3:19',
+      'Catecismo da Igreja Católica, sobre a cremação'
+    ]
+  },
+  {
+    id: 'ceu',
+    question: 'Como é o céu? Vou reconhecer minha família?',
+    catholic:
+      'A Igreja Católica fala do céu como comunhão de amor diante de Deus, não como lugar num mapa. O Catecismo descreve visão de Deus e convivência com Cristo e com os santos. As imagens de banquete e de jardim são lidas como símbolos, porque o olho não viu o que está preparado. O encontro com quem amamos é esperado, sem certeza do como.',
+    protestant:
+      'O protestantismo insiste que o céu é estar com Cristo, e que isso basta, como Paulo escreve aos Filipenses. As descrições do Apocalipse são lidas como símbolos de uma realidade maior. A maioria ensina reencontro com os salvos, sem definir parentesco ou memória. A alegria vem da presença, não dos detalhes.',
+    orthodox:
+      'A ortodoxia fala do céu como participação na luz de Deus, a theosis, mais que como endereço. A liturgia antecipa essa comunhão, e os ícones mostram a assembleia dos santos. Não se define se haverá memória individual do parentesco. O essencial é que a pessoa não se perde, e sim se encontra em Deus.',
+    unanswered:
+      'Nenhuma tradição sabe se reconheceremos uns aos outros, nem como a memória convive com a alegria plena. As imagens do texto são símbolos, e o resto permanece aberto. Aqui as tradições divergem sobre quanto se pode afirmar do estado final.',
+    references: ['1 Coríntios 2:9', 'Apocalipse 21:3-4', 'Filipenses 1:23']
+  },
+  {
+    id: 'juizo',
+    question: 'O que acontece quando eu morrer? Vou ser julgado?',
+    catholic:
+      'A Igreja Católica ensina um juízo particular logo após a morte e um juízo final no fim da história, quando tudo for revelado. O critério é o amor concreto: Mateus 25 fala de alimentar, visitar e acolher. Não se trata de contabilidade de erros, e sim de encontro com a verdade da própria vida. A misericórdia é oferecida até o fim.',
+    protestant:
+      'No protestantismo, o juízo é real e sério, mas quem é justificado em Cristo não entra em condenação, como insiste Romanos 8. O juízo final revela e restaura, e as obras testemunham a fé sem comprá-la. As denominações divergem sobre milênio e detalhes. A certeza pregada é a graça, não o medo.',
+    orthodox:
+      'A ortodoxia fala de juízo como revelação, não como tribunal de cálculos: o mesmo amor de Deus é luz para uns e acusação para outros. A liturgia pede uma morte cristã, sem dor e sem vergonha. Não há data nem mapa dos tempos finais. A esperança é a misericórdia.',
+    unanswered:
+      'Nenhuma tradição sabe como o tempo da morte se liga ao juízo final, nem como a liberdade amadurecida na terra é julgada. Os textos usam imagens de tribunal que não descrevem um processo jurídico real. Aqui as tradições divergem sobre o que o juízo revela.',
+    references: ['Mateus 25:31-46', 'Romanos 8:1', 'Hebreus 9:27']
+  },
+  {
+    id: 'ressurreicao-do-corpo',
+    question: 'Meu corpo volta? A doença volta com ele?',
+    catholic:
+      'A fé católica na ressurreição da carne está no Credo e não significa o retorno do corpo doente e mortal: Paulo fala de corpo espiritual, transformado. O que ressuscita é a pessoa inteira, na sua identidade, sem a corrupção da morte. A Igreja enterra os mortos na esperança, e a liturgia chama a morte de passagem.',
+    protestant:
+      'O protestantismo confessa a ressurreição corporal e a entende como transformação, não como reanimação. O corpo semeado em corrupção ressuscita em incorruptibilidade, diz 1 Coríntios 15. As denominações variam em detalhes, mas todas negam que a vida final seja só alma solta. A esperança é de vida plena, com identidade preservada.',
+    orthodox:
+      'A ortodoxia chama a morte de dormição e espera a ressurreição do corpo como vitória sobre a corrupção. Os corpos dos santos são venerados justamente por essa esperança. Não se define como será o corpo ressuscitado, apenas que será o mesmo e transformado. A criação inteira participa dessa renovação.',
+    unanswered:
+      'Nenhuma tradição explica o que acontece com o corpo decomposto, nem com a memória da doença e do sofrimento. O como da ressurreição permanece mistério, e o texto não o descreve. Aqui as tradições divergem sobre a continuidade física.',
+    references: ['1 Coríntios 15:42-49', 'Romanos 8:23', 'Credo Niceno-Constantinopolitano']
+  },
+  {
+    id: 'filho-que-morreu',
+    question: 'Enterrei meu filho pequeno. Ele está com Deus?',
+    catholic:
+      'A Igreja Católica abandonou o limbo como doutrina segura: o Catecismo confia as crianças não batizadas à misericórdia de Deus, e o funeral infantil é celebrado com esperança. Nada obriga a afirmar a condenação de uma criança. Os pais são acompanhados, não julgados. O silêncio de Deus doeu em muitos pais, e a Igreja não o explica.',
+    protestant:
+      'O protestantismo confia na bondade de Deus e cita Davi, que espera reencontrar o filho morto em 2 Samuel 12. A maioria das denominações não afirma a perdição de crianças que morreram antes da fé consciente. Batistas e reformados divergem sobre o batismo, não sobre o amor de Deus. Os pais são consolados, não acusados.',
+    orthodox:
+      'A ortodoxia ora pelos bebês mortos sem batismo e não os declara perdidos, confiando-os à misericórdia. O funeral infantil é celebrado com esperança, e a criança é entregue a Deus. Não há dogma sobre o destino de quem não teve escolha. O luto dos pais é acolhido pela comunidade, sem culpa.',
+    unanswered:
+      'Nenhuma tradição sabe dizer o que a criança vive agora, nem por que Deus permitiu a morte. Todas recusam transformar esse luto em culpa dos pais. Aqui as tradições divergem sobre a necessidade do batismo para a salvação.',
+    references: [
+      '2 Samuel 12:23',
+      'Marcos 10:14',
+      'Catecismo da Igreja Católica, sobre as crianças mortas sem batismo'
+    ]
+  },
+  {
+    id: 'igreja-verdadeira',
+    question: 'Qual igreja é a certa?',
+    catholic:
+      'A Igreja Católica se entende como a Igreja de Cristo, que subsiste nela, e reconhece elementos verdadeiros nas outras comunidades. O Concílio Vaticano II fala de graça e de verdade fora das fronteiras visíveis. A Igreja não declara perdidos os que estão fora. A pergunta honesta não é qual instituição ganha, e sim onde a pessoa encontra Cristo.',
+    protestant:
+      'O protestantismo nasceu justamente discutindo isso, e a resposta clássica é que a igreja verdadeira se reconhece pela pregação fiel e pelos sacramentos, não por uma instituição única. As denominações discordam sobre os limites. A maioria concorda que nenhuma igreja visível é pura e que Cristo é o critério.',
+    orthodox:
+      'A ortodoxia se entende como a Igreja una, santa e apostólica, que guarda a fé dos concílios, e reconhece mistérios e graça fora de si sem julgar pessoas. A unidade é dom e tarefa, não propriedade. Nenhuma jurisdição se diz sem falhas. O critério é a fidelidade à tradição recebida.',
+    unanswered:
+      'Nenhuma tradição prova a própria exclusividade de um modo aceito pelas outras, e todas apelam a uma história que as outras leem de outro jeito. Aqui as tradições divergem, e a disputa não se resolve com um versículo.',
+    references: ['Mateus 16:18', 'João 17:21', 'Confissão de Augsburgo, art. VII']
+  },
+  {
+    id: 'biblia-alterada',
+    question: 'A Bíblia que eu leio foi alterada pelo caminho?',
+    catholic:
+      'A Igreja Católica não nega a história do texto: reconhece cópias, variantes e traduções, e por isso mantém estudos críticos e a Vulgata revisada. A inspiração é do texto, e a Igreja confia na transmissão. As diferenças entre manuscritos são conhecidas e não atingem o essencial da fé. A tradução precisa ser fiel, não secreta.',
+    protestant:
+      'O protestantismo investiu na crítica textual desde a Reforma, com Erasmo e depois com milhares de manuscritos comparados. As variantes existem e são registradas nas edições, sem alterar as doutrinas centrais. A sola scriptura não exige um texto mágico, e sim confiável. A maioria admite que nenhum original sobreviveu.',
+    orthodox:
+      'A ortodoxia guarda a Septuaginta e os Padres como leitura viva e não trata a crítica textual como inimiga. Reconhece variantes e traduções, e por isso a liturgia repete os mesmos textos há séculos. A Escritura é lida na Igreja. O que se promete é fidelidade, não uma cópia sem história.',
+    unanswered:
+      'Nenhuma tradição tem o autógrafo original, nem como provar qual variante é a mais antiga em cada caso. As decisões de tradução continuam sendo interpretação. Aqui as tradições divergem sobre quais livros contam como Escritura.',
+    references: ['2 Timóteo 3:16', 'Deuteronômio 4:2', 'Concílio de Trento, sobre a Vulgata']
+  },
+  {
+    id: 'biblia-interpretacao',
+    question: 'Cada um lê a Bíblia como quer?',
+    catholic:
+      'A Igreja Católica insiste que a Escritura se lê na comunidade e na Tradição, não no gosto pessoal. O Catecismo pede atenção ao gênero literário, ao contexto e à unidade de toda a Bíblia. A interpretação privada existe, mas não é norma. O sensus fidei do povo de Deus pesa na leitura.',
+    protestant:
+      'O protestantismo afirma o sacerdócio de todos os crentes e o direito de ler, com meios: oração, contexto, comparação de passagens e comunidade. Lutero traduziu para o povo justamente por isso. A interpretação individual não significa arbitrariedade, e as confissões funcionam como limite. Há divergência real entre leituras.',
+    orthodox:
+      'A ortodoxia lê a Escritura dentro da liturgia e dos Padres e desconfia da leitura solitária como regra. O mesmo texto é lido com os olhos da Igreja, e a oração precede o entendimento. Não há um manual único de interpretação. O critério é a fé recebida, não a novidade.',
+    unanswered:
+      'Nenhuma tradição oferece um método que encerre a discussão entre leitores sinceros, e todos os textos têm passagens disputadas. O limite entre leitura fiel e invenção não é medível. Aqui as tradições divergem sobre quem decide.',
+    references: ['2 Pedro 1:20-21', 'Atos 8:30-31', 'Dei Verbum §12']
+  },
+  {
+    id: 'imagens',
+    question: 'Por que tem imagem na igreja se a Bíblia proíbe?',
+    catholic:
+      'A Igreja Católica distingue ídolo de imagem: o ídolo é adorado como divindade, a imagem é venerada como sinal, e a adoração é só de Deus. O Segundo Concílio de Niceia defendeu as imagens contra os iconoclastas. A cruz e os santos apontam para Cristo, não o substituem. O risco de superstição é reconhecido e corrigido.',
+    protestant:
+      'O protestantismo leu o segundo mandamento como proibição de imagens no culto, e muitas igrejas ficaram sem estátuas e quadros. A Reforma temia que a imagem capturasse a confiança devida a Deus. Luteranos mantêm imagens como ensino; reformados as restringem. A diferença é sobre culto, não sobre arte.',
+    orthodox:
+      'A ortodoxia venera ícones e proíbe a adoração deles, distinção definida em Niceia II e celebrada na Festa da Ortodoxia. O ícone é janela, não ídolo, e a veneração passa ao protótipo. A Encarnação é o argumento: o invisível se fez visível. O ícone é liturgia, não decoração.',
+    unanswered:
+      'Nenhuma tradição define onde termina a veneração e começa a superstição no coração de quem reza diante de uma imagem. O texto do Êxodo e o de Niceia continuam em tensão. Aqui as tradições divergem sobre o alcance do mandamento.',
+    references: ['Êxodo 20:4-5', 'Êxodo 25:18-22', 'Segundo Concílio de Niceia (787)']
+  },
+  {
+    id: 'confissao',
+    question: 'Preciso confessar a um padre para Deus me perdoar?',
+    catholic:
+      'A Igreja Católica ensina que Deus perdoa e que a confissão sacramental é o modo ordinário desse perdão, com absolvição do ministro. O Catecismo pede contrição, confissão e reparação. O sigilo é absoluto. Quem não pode ir a um padre não está proibido de pedir perdão a Deus diretamente.',
+    protestant:
+      'O protestantismo afirma que só Deus perdoa e que a confissão é feita a ele, sem intermediário obrigatório. Tiago 5 recomenda confessar uns aos outros, e muitas igrejas mantêm a confissão privada como conselho. A absolvição é anunciada, não produzida pelo ministro. O perdão não depende de uma lista completa de pecados.',
+    orthodox:
+      'A ortodoxia mantém a confissão diante do padre como testemunha e médico, não como juiz. O fiel se ajoelha diante do ícone, e a absolvição é dada em nome de Cristo. A direção espiritual acompanha o esforço, não só a culpa. O sigilo também é absoluto.',
+    unanswered:
+      'Nenhuma tradição explica por que a mediação humana ajuda uns e bloqueia outros, nem como se mede o arrependimento verdadeiro. O texto não fixa uma forma única. Aqui as tradições divergem sobre a necessidade do ministro.',
+    references: ['João 20:22-23', 'Tiago 5:16', '1 João 1:9']
+  },
+  {
+    id: 'eucaristia',
+    question: 'O pão e o vinho são mesmo o corpo de Cristo?',
+    catholic:
+      'A Igreja Católica ensina a transubstanciação: as aparências permanecem, e a realidade do pão e do vinho se torna Cristo. O Concílio de Trento formulou essa doutrina contra leituras apenas simbólicas. A presença é chamada real, não metafórica. A comunhão exige discernimento e não é prêmio de perfeitos.',
+    protestant:
+      'O protestantismo diverge aqui abertamente. Luteranos ensinam a presença real no pão e no vinho, sem transubstanciação; reformados falam de presença espiritual recebida pela fé; batistas e outros leem a ceia como memorial. Todos recusam transformá-la em espetáculo. A unidade não foi alcançada.',
+    orthodox:
+      'A ortodoxia chama a eucaristia de mistério e afirma a mudança dos dons sem usar a fórmula escolástica católica. A liturgia de João Crisóstomo invoca o Espírito sobre o pão e o vinho. O fiel comunga como remédio, não como recompensa. Não se define o como.',
+    unanswered:
+      'Nenhuma tradição explica o mecanismo da presença, e a linguagem do mistério é o limite comum. Também não há acordo sobre quem pode comungar. Aqui as tradições divergem até sobre o que a ceia é.',
+    references: ['1 Coríntios 11:23-29', 'João 6:53-56', 'Concílio de Trento, sessão XIII']
+  },
+  {
+    id: 'batismo-infantil',
+    question: 'Batizar meu bebê vale alguma coisa?',
+    catholic:
+      'A Igreja Católica batiza crianças desde a antiguidade, apoiada na prática da casa inteira batizada nos Atos e na leitura de que o batismo é dom antes de ser resposta. Os pais assumem a educação na fé. O rito não salva por magia, e a Igreja pede compromisso real da família.',
+    protestant:
+      'O protestantismo se divide: luteranos, reformados e anglicanos batizam crianças como sinal da aliança; batistas e pentecostais batizam só quem crê e confessa, e por isso dedicam os filhos. Os dois lados citam a mesma Escritura. Nenhum afirma que a criança não batizada esteja perdida.',
+    orthodox:
+      'A ortodoxia batiza crianças por imersão, logo seguidas de crisma e comunhão, e vê no batismo a entrada na vida nova, não um diploma de maturidade. Os padrinhos respondem pela criança. A prática é antiga e não é tratada como garantia automática. A fé da família é chamada a crescer.',
+    unanswered:
+      'Nenhuma tradição prova que o rito produza o que significa, nem que a falta dele feche o céu a uma criança. A idade da razão não resolve a questão. Aqui as tradições divergem sobre quem é o sujeito do batismo.',
+    references: ['Atos 16:33', 'Marcos 10:14', 'Colossenses 2:11-12']
+  },
+  {
+    id: 'linguas',
+    question: 'Preciso falar em línguas para provar que tenho o Espírito?',
+    catholic:
+      'O catolicismo reconhece carismas, inclusive línguas, na Renovação Carismática, mas não os torna sinal obrigatório do Espírito. Paulo já advertia que nem todos falam em línguas, em 1 Coríntios 12. O fruto do Espírito é o critério, e ele é moral, não espetacular. Ninguém é menos cristão por não falar.',
+    protestant:
+      'Aqui o protestantismo diverge: pentecostais e neopentecostais tratam o falar em línguas como evidência inicial do batismo no Espírito; cessacionistas ensinam que o dom cessou; a maioria evangélica ora sem exigir sinal. Paulo é citado pelos dois lados. A salvação não é condicionada a um dom.',
+    orthodox:
+      'A ortodoxia conhece o dom das línguas nos santos e nos relatos missionários, mas não o coloca como prova de fé. O critério é a humildade e a obediência, não o fenômeno. O risco de engano espiritual é levado a sério pelos padres. Ninguém é medido pelo carisma.',
+    unanswered:
+      'Nenhuma tradição sabe por que o dom aparece em alguns e não em outros, nem como distinguir autenticidade de imitação no caso concreto. O texto não dá critério verificável. Aqui as tradições divergem sobre a continuidade dos carismas.',
+    references: ['1 Coríntios 12:29-30', 'Atos 2:4', 'Gálatas 5:22-23']
+  },
+  {
+    id: 'dizimo',
+    question: 'Dez por cento é obrigação para o cristão?',
+    catholic:
+      'A Igreja Católica não impõe o dízimo do Antigo Testamento como lei, e sim pede sustento da igreja e partilha com os pobres, segundo a consciência. O Catecismo fala do dever de socorrer os necessitados. A generosidade é medida pelo amor, não por percentual fixo. Abusos na cobrança já foram denunciados.',
+    protestant:
+      'O protestantismo diverge: igrejas históricas tratam o dízimo como costume da aliança, muitas evangélicas o ensinam como princípio obrigatório, e outras leem 2 Coríntios 9 como generosidade livre. As promessas de prosperidade em troca de oferta são criticadas por boa parte dos pastores. Não há consenso.',
+    orthodox:
+      'A ortodoxia não cobra percentual fixo e insiste na esmola como liturgia e no sustento do clero por livre oferta. João Crisóstomo pregava que o supérfluo pertence ao pobre. A medida é a necessidade do outro, não a contabilidade. O dízimo antigo é lido como pedagogia.',
+    unanswered:
+      'Nenhuma tradição sabe qual percentual Deus pede de cada renda, nem como separar oferta voluntária de pressão. O texto antigo é agrícola, e o Novo Testamento não fixa número. Aqui as tradições divergem sobre o que continua valendo.',
+    references: ['Malaquias 3:10', '2 Coríntios 9:7', 'Levítico 27:30']
+  },
+  {
+    id: 'contracepcao',
+    question: 'Posso usar anticoncepcional?',
+    catholic:
+      'A Igreja Católica ensina que todo ato conjugal deve permanecer aberto à vida e por isso recusa métodos artificiais, admitindo os naturais. A Humanae Vitae formulou essa posição em 1968, e muitos teólogos discordaram publicamente. O confessionário acompanha o casal concreto. A Igreja não trata quem usa como excluído.',
+    protestant:
+      'O protestantismo em geral aceita a contracepção como decisão responsável do casal, e as grandes denominações históricas a aprovaram no século XX. A discussão se desloca para o planejamento familiar e a consciência. Grupos conservadores ainda restringem. Nenhuma denominação importante a proíbe.',
+    orthodox:
+      'A ortodoxia não tem proibição dogmática geral: permite métodos não abortivos com direção espiritual, lendo o casamento como caminho aberto à vida. A oikonomia pesa a situação do casal. Alguns padres são mais rigorosos e outros mais flexíveis. A regra não é uniforme.',
+    unanswered:
+      'Nenhuma tradição resolve o conflito entre a consciência do casal e a norma da igreja, nem define o que é método natural em cada corpo. Os dados científicos entram, e a doutrina não os substitui. Aqui as tradições divergem.',
+    references: ['Gênesis 1:28', 'Humanae Vitae (1968)', '1 Coríntios 7:5']
+  },
+  {
+    id: 'trabalho-demais',
+    question: 'Trabalhar demais é pecado?',
+    catholic:
+      'A Igreja Católica valoriza o trabalho e critica o excesso que destrói a pessoa: a Doutrina Social fala do descanso como direito e do trabalho como meio, não como fim. João Paulo II escreveu sobre o trabalho humano sem divinizá-lo. O descanso dominical protege o culto e a família. Os dois precisam ser defendidos.',
+    protestant:
+      'O protestantismo herdou a ética do trabalho e o risco de transformá-la em medida da alma. Lutero via a vocação no ofício comum, e não no sucesso. Pastores hoje alertam contra a produtividade como ídolo. A maioria ensina que o trabalho não salva nem justifica. O descanso é confiança, não preguiça.',
+    orthodox:
+      'A ortodoxia desconfia da agitação e chama o excesso de trabalho de paixão, não de virtude. O domingo é liturgia, e o jejum e a oração limitam a produção. Os padres falam de medida e de silêncio. O trabalho é ascese quando serve, e escravidão quando domina.',
+    unanswered:
+      'Nenhuma tradição define quantas horas é demais para cada pessoa, nem como sustentar a família sem se perder no esforço. A fronteira é do discernimento, não do texto. Aqui as tradições divergem sobre o valor do êxito.',
+    references: ['Êxodo 20:9-10', 'Eclesiastes 2:24', 'Laborem Exercens (1981)']
+  },
+  {
+    id: 'burnout',
+    question: 'Estou esgotado e não consigo nem rezar. Deus cobra de mim?',
+    catholic:
+      'A Igreja Católica reconhece o esgotamento como condição humana e não como falta de fé. O Catecismo fala do cuidado com a saúde e do descanso. Elias foi alimentado por um anjo antes de continuar, em 1 Reis 19. A oração pode ser curta, e o repouso faz parte do dever.',
+    protestant:
+      'O protestantismo conhece o esgotamento e o distingue de preguiça: o corpo tem limites, e a graça não é salário de desempenho. Bonhoeffer escreveu sobre descansar em Deus. Pastores advertem contra a culpa que a produtividade religiosa produz. Quem não consegue rezar pode apenas dormir, dizem muitos.',
+    orthodox:
+      'A ortodoxia recomenda medida e chama o excesso de acedia ou de orgulho, não de santidade. Os padres espirituais reduzem a regra de oração de quem está exausto. O corpo é templo e não pode ser queimado em oferta. O repouso é ascese, não desistência.',
+    unanswered:
+      'Nenhuma tradição sabe onde termina a exaustão normal e começa a doença, e nenhuma substitui avaliação médica. Também não explicam por que Deus parece cobrar o que a pessoa não pode dar. Aqui as tradições divergem sobre o dever de orar.',
+    references: ['1 Reis 19:5-7', 'Salmo 127:2', 'Marcos 6:31']
+  },
+  {
+    id: 'recaida',
+    question: 'Depois de anos limpo, bebi de novo. Perdi tudo?',
+    catholic:
+      'A Igreja Católica trata a recaída como parte possível da doença e não como sentença: o sacramento da reconciliação está aberto, e o Catecismo pede paciência com quem cai. Não há número de quedas que encerre a misericórdia. O tratamento continua, e a vergonha não é método pastoral.',
+    protestant:
+      'O protestantismo insiste que a graça de Deus não depende de desempenho e cita o perdão de setenta vezes sete. Os grupos de doze passos, nascidos em ambiente cristão, tratam a recaída como dado clínico a examinar, sem moralismo. A queda não anula a aliança para a maioria dos pastores. Recomeçar é normal.',
+    orthodox:
+      'A ortodoxia fala de luta e de queda como experiência dos padres no deserto: João Cassiano descreve o combate que recomeça todos os dias. A recaída não é o fim, e a humildade vale mais que o desempenho. O pai espiritual acompanha o retorno sem humilhar. Não há contagem de quedas.',
+    unanswered:
+      'Nenhuma tradição cura o vício nem sabe por que a recaída acontece com uns e não com outros. Também não há consenso sobre quando a queda é doença e quando é escolha. Aqui as tradições divergem sobre a disciplina a aplicar.',
+    references: ['Provérbios 24:16', 'Mateus 18:21-22', 'João Cassiano, Conferências']
+  },
+  {
+    id: 'culpa',
+    question: 'Não consigo me perdoar. Deus já me perdoou?',
+    catholic:
+      'A Igreja Católica distingue o perdão de Deus, oferecido no sacramento, da ferida psicológica que continua doendo. O Catecismo insiste na contrição e na reparação, sem exigir que a pessoa se sinta bem imediatamente. Escrúpulos e culpa doentia têm acompanhamento próprio. A absolvição não depende do sentimento.',
+    protestant:
+      'O protestantismo insiste que a justificação é obra de Deus, não de um sentimento: quem é perdoado não precisa produzir a própria paz. Lutero sofreu com escrúpulos e escreveu sobre a certeza da fé contra a introspecção. A maioria recomenda acompanhamento quando a culpa adoece. O perdão é promessa, não desempenho.',
+    orthodox:
+      'A ortodoxia chama a culpa obsessiva de tentação e recomenda direção espiritual e humildade, não autoflagelação. Os padres distinguem compunção, que cura, de desespero, que paralisa. A confissão devolve a paz, e o penitente é tratado como filho. A medida não é o remorso, é o retorno.',
+    unanswered:
+      'Nenhuma tradição explica por que a culpa persiste depois do perdão, nem como distinguir arrependimento de doença. Também não há prazo para o alívio. Aqui as tradições divergem sobre o papel da reparação.',
+    references: ['Salmo 103:12', 'Romanos 8:1', '1 João 3:20']
+  },
+  {
+    id: 'perdao-ao-pai',
+    question: 'Meu pai me feriu a vida toda. Preciso perdoar?',
+    catholic:
+      'A Igreja Católica prega o perdão como caminho de libertação, mas distingue perdoar de reconciliar e de confiar. Perdoar não apaga o dano nem exige convivência, e a denúncia de abuso é legítima. O perdão pode levar anos e ser acompanhado. Ninguém é obrigado a fingir que não houve.',
+    protestant:
+      'O protestantismo ensina o perdão recebido de Deus como fonte do perdão oferecido, sem mérito e sem barganha. Bonhoeffer chamou de graça barata o perdão que ignora o dano. A maioria reconhece limites e distância como decisões sábias. O perdão não é sinônimo de volta ao convívio.',
+    orthodox:
+      'A ortodoxia coloca o perdão no centro da liturgia e o entende como libertação do próprio ofendido, não como absolvição do ofensor. Os padres aconselham tempo e direção espiritual, sem exigir retorno imediato. O ofensor não é declarado inocente. O perdão pode conviver com a distância.',
+    unanswered:
+      'Nenhuma tradição define se o perdão pode ser exigido de quem ainda não conseguiu, nem como medir o perdão verdadeiro. O dano sofrido na infância não tem prazo. Aqui as tradições divergem sobre o momento e a forma.',
+    references: ['Efésios 4:31-32', 'Mateus 18:21-22', 'Romanos 12:19']
+  },
+  {
+    id: 'abuso-espiritual',
+    question: 'Meu líder usava Deus para me controlar. Isso é normal?',
+    catholic:
+      'A Igreja Católica reconhece o abuso espiritual como abuso de poder e de consciência, e documentos recentes o tratam como crime, não como excesso de zelo. Direção espiritual não pode substituir a vontade da pessoa. A denúncia é legítima, e o sigilo não protege o abusador. A autoridade é serviço, não domínio.',
+    protestant:
+      'O protestantismo também conhece o problema: pastores que falam em nome de Deus para obter obediência são criticados por teólogos e por redes de igrejas. A tradição afirma o sacerdócio de todos os crentes, o que limita o poder clerical. Limites e prestação de contas são vistos como proteção. Não é normal, dizem os pastores.',
+    orthodox:
+      'A ortodoxia chama o abuso de poder de negação da liberdade em Cristo, e os padres advertem contra o diretor espiritual que domina. O pai espiritual verdadeiro não manda, aconselha. A denúncia é legítima, e o retorno não é obrigatório. A obediência pedida não é obediência cega.',
+    unanswered:
+      'Nenhuma tradição devolve a confiança a quem foi manipulado em nome de Deus, nem explica por que ele permitiu. Como distinguir direção de controle, no caso concreto, não é medível. Aqui as tradições divergem sobre a obediência devida.',
+    references: ['1 Pedro 5:2-3', 'Mateus 20:25-26', 'Marcos 10:42-45']
+  },
+  {
+    id: 'depressao',
+    question: 'Estou deprimido. É falta de fé?',
+    catholic:
+      'A Igreja Católica trata a depressão como doença que exige tratamento, e não como castigo ou falta de fé. Santos como João da Cruz descreveram noites longas, mas a Igreja distingue a noite espiritual da doença clínica. O Catecismo pede cuidado com os doentes. Remédio não é falta de confiança.',
+    protestant:
+      'O protestantismo historicamente confundiu melancolia com pecado, e hoje muitos pastores reconhecem o erro. Spurgeon falou publicamente da própria depressão. A maioria ensina que a graça não substitui médico e que a doença não é medida da alma. Ninguém é menos cristão por tomar remédio.',
+    orthodox:
+      'A ortodoxia distingue a acedia, tentação ascética, da doença depressiva, e pede discernimento ao pai espiritual. Os padres não tratam tristeza clínica como falta de fé. O corpo doente pede médico, e os santos também adoeceram. A oração acompanha o tratamento, não o substitui.',
+    unanswered:
+      'Nenhuma tradição explica por que Deus permite a depressão, nem onde termina a tristeza espiritual e começa a doença. O diagnóstico é clínico, não doutrinal. Aqui as tradições divergem sobre o peso da vida interior.',
+    references: ['Salmo 42:5-6', '1 Reis 19:4', '2 Coríntios 1:8-9']
+  },
+  {
+    id: 'ansiedade',
+    question: 'Tenho crises de ansiedade. Onde está Deus no meio disso?',
+    catholic:
+      'A Igreja Católica não trata a ansiedade como pecado nem como falta de confiança: reconhece a dimensão clínica e pede cuidado com a saúde mental. Pedro escreve para lançar sobre Deus a ansiedade, em 1 Pedro 5. A oração pode acalmar, e o tratamento também é caminho. Os dois não competem.',
+    protestant:
+      'O protestantismo cita Filipenses 4, que fala de oração e paz, mas evita transformar o versículo em cobrança. Pastores advertem que mandar alguém descansar no Senhor não substitui terapia. A fé convive com a ansiedade, e a fraqueza não anula a pertença. A graça não é ansiolítico.',
+    orthodox:
+      'A ortodoxia recomenda a oração breve e repetida, como o nome de Jesus, junto com acompanhamento, sem prometer que a ansiedade desaparece. Os padres conheciam o pavor e o descreveram. O corpo e a respiração têm lugar na ascese. Não há virtude em evitar tratamento.',
+    unanswered:
+      'Nenhuma tradição sabe por que a ansiedade visita uns e não outros, nem elimina a crise com uma promessa. O texto bíblico também não descreve o transtorno como o conhecemos hoje. Aqui as tradições divergem sobre o que se pode esperar da oração.',
+    references: ['Filipenses 4:6-7', 'Mateus 6:34', '2 Coríntios 12:9']
+  },
+  {
+    id: 'celibato',
+    question: 'E se eu nunca casar? Vou ficar incompleto?',
+    catholic:
+      'A Igreja Católica ensina que o celibato é dom e não defeito, e que a virgindade consagrada é caminho de plenitude. O casamento não é obrigação de todos. Ao mesmo tempo, a Igreja reconhece a solidão de quem deseja casar e não encontra. O valor da pessoa não depende do estado civil.',
+    protestant:
+      'O protestantismo valoriza o casamento sem torná-lo obrigatório: Paulo recomenda o celibato a quem tem dom, em 1 Coríntios 7. As denominações variam na cultura, e a pressão para casar é criticada por pastores. A vida solteira é vocação possível, não fracasso. A comunidade deveria ser família.',
+    orthodox:
+      'A ortodoxia honra o monasticismo e o casamento como dois caminhos e não mede a pessoa pelo estado civil. Quem não casa não é menos membro do corpo. Os padres advertem contra transformar o casamento em exigência cultural. A solidão imposta é sofrimento, não chamado.',
+    unanswered:
+      'Nenhuma tradição explica por que uns encontram par e outros não, nem responde à solidão com uma doutrina. Também não há consenso sobre como a igreja deveria acolher quem não casa. Aqui as tradições divergem sobre o valor relativo dos dois caminhos.',
+    references: ['1 Coríntios 7:7-9', 'Mateus 19:12', 'Isaías 56:4-5']
+  },
+  {
+    id: 'casamento-misto',
+    question: 'Meu marido não crê. Isso condena o casamento?',
+    catholic:
+      'A Igreja Católica tem normas sobre casamento misto, e o Código pede licença e compromisso dos cônjuges católicos. Mas Paulo escreve aos Coríntios que o cônjuge que crê não deve abandonar o que não crê. A Igreja não manda separar. O diálogo e o respeito são a regra.',
+    protestant:
+      'O protestantismo diverge: algumas igrejas desaconselham fortemente o casamento com quem não compartilha a fé, outras acolhem o casal misto e trabalham o diálogo. Paulo em 1 Coríntios 7 é lido como abertura, não como sentença. O amor e a paciência são o caminho comum. Não há regra uniforme.',
+    orthodox:
+      'A ortodoxia disciplina o casamento com quem não é ortodoxo, exigindo em regra batismo do cônjuge ou economia com compromisso, e não manda dissolver uniões existentes. O cônjuge não ortodoxo é tratado com respeito. A diferença de fé é peso, não fim.',
+    unanswered:
+      'Nenhuma tradição sabe como a diferença de fé afeta filhos, prática e vida em comum, nem se a conversão do outro virá. Nenhuma aprova o abandono por diferença de crença. Aqui as tradições divergem sobre o que a igreja deve exigir antes.',
+    references: ['1 Coríntios 7:12-16', '2 Coríntios 6:14', '1 Pedro 3:1-2']
+  },
+  {
+    id: 'criar-filho-na-fe',
+    question: 'Como crio meu filho na fé sem impor?',
+    catholic:
+      'A Igreja Católica fala da família como primeira escola da fé e insiste que a educação religiosa é dever dos pais, mas ensina também que a fé não pode ser imposta: o Catecismo trata a liberdade religiosa como direito. A criança deve conhecer, e depois escolher. O testemunho vale mais que o discurso.',
+    protestant:
+      'O protestantismo costuma insistir na instrução bíblica em casa e na igreja, citando Provérbios, e ao mesmo tempo lembra que a fé é resposta pessoal, não herança automática. Pastores advertem contra o moralismo que afasta. Cada denominação tem prática própria. O exemplo pesa mais que a regra.',
+    orthodox:
+      'A ortodoxia chama a família de igreja doméstica e inclui as crianças na liturgia desde cedo, sem as expulsar do espaço sagrado. A fé é transmitida pelo rito, pela oração e pelo testemunho. A imposição é criticada pelos padres. O adolescente que se afasta é esperado, não expulso.',
+    unanswered:
+      'Nenhuma tradição garante que um filho criado na fé permaneça nela, nem define o ponto em que a educação virou pressão. A liberdade do filho não se controla. Aqui as tradições divergem sobre o papel da disciplina.',
+    references: ['Deuteronômio 6:6-7', 'Provérbios 22:6', 'Efésios 6:4']
+  },
+  {
+    id: 'tatuagem',
+    question: 'Tatuagem é pecado?',
+    catholic:
+      'A Igreja Católica não proíbe tatuagem, e sim o que fere a dignidade e a saúde. A passagem do Levítico sobre marcas no corpo é lida no contexto das práticas rituais dos povos vizinhos. O Catecismo pede respeito ao corpo. A decisão fica com a consciência e com o contexto cultural.',
+    protestant:
+      'O protestantismo diverge: igrejas mais rigorosas citam Levítico 19 e pedem que o corpo não seja marcado; a maioria evangélica hoje não trata a tatuagem como pecado e a vê como decoração ou testemunho. O argumento de 1 Coríntios sobre o corpo é usado pelos dois lados. Não há regra comum.',
+    orthodox:
+      'A ortodoxia não tem proibição específica e trata a tatuagem como questão de costume e de consciência, atenta ao excesso e à vaidade. Os padres costumam recomendar moderação, não condenação. O corpo é templo, e isso pesa na decisão. Não há norma litúrgica sobre o tema.',
+    unanswered:
+      'Nenhuma tradição explica por que a lei de Levítico vale para uns preceitos e não para outros, nem como separar ornamento de vaidade. O texto antigo fala de uma cultura que não é a nossa. Aqui as tradições divergem sobre a validade da lei ritual.',
+    references: ['Levítico 19:28', '1 Coríntios 6:19-20', 'Romanos 14:5']
+  },
+  {
+    id: 'alcool',
+    question: 'Cristão pode beber?',
+    catholic:
+      'O catolicismo não proíbe o vinho e o usa na missa, mas condena a embriaguez, que destrói a liberdade e fere o próximo. O Catecismo fala da temperança como virtude. A Igreja reconhece o alcoolismo como doença e pede cuidado. O limite é o dano, não a taça.',
+    protestant:
+      'O protestantismo diverge radicalmente: metodistas e batistas históricos pregaram a abstinência total, e muitas igrejas evangélicas ainda a exigem; luteranos e reformados bebem com moderação e advertem contra a embriaguez. O irmão que se escandaliza é levado em conta por Paulo. Não há regra comum.',
+    orthodox:
+      'A ortodoxia usa vinho na liturgia e recomenda jejum e medida, condenando a embriaguez como paixão. Os padres conheciam o problema e recomendavam abstinência em casos concretos. O critério é a liberdade que não escraviza. O excesso é tratado como vício a combater.',
+    unanswered:
+      'Nenhuma tradição define onde a bebida legítima se torna perigosa para cada pessoa, nem responde ao risco genético. O texto fala de embriaguez, e o limite é discernimento. Aqui as tradições divergem sobre a abstinência como norma.',
+    references: ['Efésios 5:18', '1 Coríntios 6:12', 'João 2:1-11']
+  },
+  {
+    id: 'sabado',
+    question: 'Por que o domingo e não o sábado?',
+    catholic:
+      'A Igreja Católica reúne no primeiro dia da semana desde os apóstolos, por ser o da ressurreição, e fala do domingo como dia do Senhor. A obrigação dominical vem da tradição apostólica, não do sábado judaico. O sábado permanece sinal da aliança. O domingo é celebração, não troca arbitrária.',
+    protestant:
+      'O protestantismo diverge: adventistas guardam o sábado como mandamento, e a maioria das denominações celebra o domingo como dia da ressurreição e da assembleia, citando Atos 2 e o Apocalipse. Alguns grupos veem a tradição dominical como costume humano legítimo. O descanso é o ponto comum.',
+    orthodox:
+      'A ortodoxia chama o domingo de oitavo dia e dia do Senhor, celebra a eucaristia semanalmente e guarda os sábados como memória dos santos e dos mortos. O domingo não substitui o sábado por decreto. A liturgia marca o ritmo da semana. O descanso é celebrado, não imposto por lei.',
+    unanswered:
+      'Nenhuma tradição demonstra de modo aceito por todas que o mandamento sabático foi transferido ao domingo, e o texto não diz isso. A obrigação de descansar também não tem aplicação única. Aqui as tradições divergem sobre o que continua valendo.',
+    references: ['Gênesis 2:3', 'Atos 20:7', 'Apocalipse 1:10']
+  },
+  {
+    id: 'diabo',
+    question: 'O diabo existe mesmo?',
+    catholic:
+      'A Igreja Católica afirma a existência do demônio como criatura pessoal que se recusou a Deus, e o Catecismo pede realismo, não superstição. A ação atribuída a ele é tentação e engano, nunca poder igual ao de Deus. O exorcismo existe, é regulado e exige avaliação psiquiátrica. A maioria dos males vem de escolhas humanas.',
+    protestant:
+      'O protestantismo diverge: pentecostais e evangélicos tratam o demônio como agente real e ativo, e liberais leem o Mal como símbolo. As grandes confissões falam de Satanás em termos pessoais. Todos recusam transformar o inimigo em desculpa. A tentação não elimina a responsabilidade.',
+    orthodox:
+      'A ortodoxia fala do demônio como criatura caída e difamação de Deus, sem dualismo: ele não é o oposto de Deus. Os padres tratam a tentação com ascese e oração, não com espetáculo. O exorcismo é liturgia, não sensacionalismo. O diabo é derrotado, não disputa o poder.',
+    unanswered:
+      'Nenhuma tradição explica como uma criatura criada boa escolheu o mal, nem como distinguir ação demoníaca de doença mental no caso concreto. O texto não oferece verificação. Aqui as tradições divergem sobre a pessoalidade do maligno.',
+    references: ['Jó 1:6-12', 'Efésios 6:11-12', 'Tiago 4:7']
   }
 ];
 

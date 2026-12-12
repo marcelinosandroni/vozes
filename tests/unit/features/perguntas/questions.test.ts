@@ -15,8 +15,8 @@ function words(text: string): number {
 }
 
 describe('questions corpus', () => {
-  it('has exactly thirty questions', () => {
-    expect(QUESTIONS).toHaveLength(30);
+  it('has exactly sixty questions', () => {
+    expect(QUESTIONS).toHaveLength(60);
   });
 
   it('has unique ids', () => {
@@ -85,8 +85,8 @@ describe('questions corpus', () => {
 
 describe('searchQuestions', () => {
   it('returns every question for an empty query', () => {
-    expect(searchQuestions('')).toHaveLength(30);
-    expect(searchQuestions('   ')).toHaveLength(30);
+    expect(searchQuestions('')).toHaveLength(60);
+    expect(searchQuestions('   ')).toHaveLength(60);
   });
 
   it('finds a question by an accented word', () => {
