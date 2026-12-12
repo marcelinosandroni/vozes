@@ -3,6 +3,7 @@
 | Piece | Version | Why |
 | --- | --- | --- |
 | Node | 22 | Verified in CI |
+| Package manager | **pnpm 12** | One lockfile; `allowBuilds: esbuild` in `pnpm-workspace.yaml` |
 | SvelteKit | 2.x | Routing, SSR, form actions, adapters |
 | Svelte | 5.x (runes) | `$state`, `$derived`, `$props` |
 | Tailwind | 4.x | CSS-first `@theme`, ports Stitch markup directly |

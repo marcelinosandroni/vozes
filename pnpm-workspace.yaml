@@ -1,0 +1,7 @@
+# pnpm settings live here since v10; package.json#pnpm is no longer read.
+packages:
+  - '.'
+
+# Build scripts are blocked by default. esbuild needs its postinstall to place the binary.
+allowBuilds:
+  esbuild: true

@@ -4,3 +4,4 @@ build
 coverage
 SDD
 package-lock.json
+pnpm-lock.yaml
