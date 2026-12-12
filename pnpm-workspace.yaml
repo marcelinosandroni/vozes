@@ -1,11 +1,7 @@
-# pnpm settings live here since v10. In pnpm 12 the build-script allowlist is a map.
+# pnpm settings live here since v10; package.json#pnpm is no longer read.
 packages:
   - '.'
 
-# Hoisted layout: the GitHub runner image fails to create the virtual store on every
-# attempt (ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR, a different package each run).
-# Flat node_modules keeps the store and the lockfile, and gives up strictness.
-nodeLinker: hoisted
-
+# Build scripts are blocked by default. esbuild needs its postinstall to place the binary.
 allowBuilds:
   esbuild: true
