@@ -5,13 +5,13 @@ const REFERENCE = /^[1-3]?\s?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+\s\d+:\d+$/;
 const ERA_IDS = eras.map((era) => era.id);
 
 describe('story stations', () => {
-  it('delivers 50 stations for the first nine eras', () => {
-    expect(stations).toHaveLength(50);
+  it('delivers 72 stations across the thirteen eras', () => {
+    expect(stations).toHaveLength(72);
   });
 
-  it('numbers stations 1..50 without gaps', () => {
+  it('numbers stations 1..72 without gaps', () => {
     expect(stations.map((station) => station.n)).toEqual(
-      Array.from({ length: 50 }, (_, i) => i + 1)
+      Array.from({ length: 72 }, (_, i) => i + 1)
     );
   });
 
@@ -79,15 +79,47 @@ describe('story stations', () => {
       'Profetas',
       'Exílio',
       'Retorno',
-      'Silêncio'
+      'Silêncio',
+      'Encarnação',
+      'Paixão',
+      'Igreja',
+      'Consumação'
     ]);
   });
 
-  it('never claims stations for the undelivered eras', () => {
+  it('gives every era the number of stations it promises', () => {
+    const counts = deliveredEras.map((era) => [
+      era.id,
+      stations.filter((station) => station.era === era.id).length
+    ]);
+    expect(Object.fromEntries(counts)).toEqual({
+      primordios: 6,
+      patriarcas: 6,
+      exodo: 6,
+      conquista: 5,
+      reino: 5,
+      profetas: 6,
+      exilio: 6,
+      retorno: 5,
+      silencio: 5,
+      encarnacao: 6,
+      paixao: 6,
+      igreja: 5,
+      consumacao: 5
+    });
+  });
+
+  it('never dates the consummation', () => {
+    for (const station of stations.filter((item) => item.era === 'consumacao')) {
+      expect(station.period, station.title).not.toMatch(/\d/);
+    }
+  });
+
+  it('never claims stations for an era that has none', () => {
     const delivered = new Set(deliveredEras.map((era) => era.id));
     for (const station of stations) {
       expect(delivered.has(station.era)).toBe(true);
     }
-    expect(eras).toHaveLength(13);
+    expect(delivered.size).toBe(eras.length);
   });
 });

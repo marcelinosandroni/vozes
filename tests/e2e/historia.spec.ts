@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const TOTAL = 50;
+const TOTAL = 72;
 
 const stationLinks = (page: Page) =>
   page.getByRole('navigation', { name: 'Estações', exact: true }).getByRole('link');
@@ -17,11 +17,14 @@ async function tabTo(page: Page, name: RegExp, max = 60) {
   throw new Error(`keyboard focus never reached ${name}`);
 }
 
-test('walks all 50 stations with next and prev', async ({ page }) => {
+test('walks all 72 stations with next and prev', async ({ page }) => {
   await page.goto('/historia');
 
   await expect(page.getByRole('heading', { level: 1, name: 'A história' })).toBeVisible();
-  await expect(page.getByText('9 de 13 eras nesta entrega')).toBeVisible();
+  await expect(page.getByText(/nesta entrega/)).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Filtrar por era', exact: true }).getByRole('link')
+  ).toHaveCount(14);
   await expect(stationLinks(page)).toHaveCount(TOTAL);
   await expect(page.getByText(`Estação 1 de ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole('link', { name: /anterior/i })).toHaveCount(0);
@@ -61,6 +64,21 @@ test('era filter narrows the list and keeps the position honest', async ({ page 
     .click();
 
   await expect(stationLinks(page)).toHaveCount(TOTAL);
+});
+
+test('opens the last era, which refuses to date what it describes', async ({ page }) => {
+  await page.goto('/historia');
+
+  await page
+    .getByRole('navigation', { name: 'Filtrar por era', exact: true })
+    .getByRole('link', { name: /Consumação/ })
+    .click();
+
+  await expect(stationLinks(page)).toHaveCount(5);
+  await expect(stationLinks(page).first()).toContainText('Ninguém sabe o dia');
+  await expect(stationLinks(page).last()).toContainText('Certamente, cedo venho');
+  await expect(page.getByText('Estação 1 de 5')).toBeVisible();
+  await expect(page.getByText(/\d{3} (a|d)\.C\./)).toHaveCount(0);
 });
 
 test('reaches a station with the keyboard alone', async ({ page }) => {
