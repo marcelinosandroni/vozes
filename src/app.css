@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-parchment: #efe6d5;
+  --color-parchment-deep: #e6d9c0;
+  --color-card: #fffdf7;
+  --color-ink: #171310;
+  --color-ink-soft: #3c332b;
+  --color-muted: #786857;
+  --color-gold: #8f6329;
+  --color-line: #dccdb4;
+  --color-ox: #7c2f2f;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+
+  --radius-card: 14px;
+}
+
+/* Night palette — the same tokens, flipped. */
+.dark {
+  --color-parchment: #131110;
+  --color-parchment-deep: #191613;
+  --color-card: #1c1813;
+  --color-ink: #f2e8d5;
+  --color-ink-soft: #dccfb6;
+  --color-muted: #c3b39a;
+  --color-gold: #d9ac64;
+  --color-line: #3a3228;
+  --color-ox: #d99a8a;
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--color-parchment);
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-parchment);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography: serif only where Scripture is quoted. */
+.scripture {
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.62;
+  letter-spacing: 0.005em;
+}
+
+.verse-ref {
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

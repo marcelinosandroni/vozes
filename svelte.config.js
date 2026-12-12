@@ -1,0 +1,12 @@
+import adapter from '@sveltejs/adapter-vercel';
+
+/** @type {import('@sveltejs/kit').Config} */
+const config = {
+  compilerOptions: { runes: true },
+  kit: {
+    adapter: adapter({ runtime: 'nodejs22.x' }),
+    alias: { $features: 'src/lib/features', $shared: 'src/lib/shared' }
+  }
+};
+
+export default config;
