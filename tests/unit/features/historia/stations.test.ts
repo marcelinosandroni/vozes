@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import { deliveredEras, eras, stations } from '$features/historia/domain';
+
+const REFERENCE = /^[1-3]?\s?[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+\s\d+:\d+$/;
+const ERA_IDS = eras.map((era) => era.id);
+
+describe('story stations', () => {
+  it('delivers 28 stations for the first five eras', () => {
+    expect(stations).toHaveLength(28);
+  });
+
+  it('numbers stations 1..28 without gaps', () => {
+    expect(stations.map((station) => station.n)).toEqual(
+      Array.from({ length: 28 }, (_, i) => i + 1)
+    );
+  });
+
+  it('keeps every station inside a real era id', () => {
+    for (const station of stations) {
+      expect(ERA_IDS).toContain(station.era);
+    }
+  });
+
+  it('follows the era order of the 13 eras', () => {
+    const order = new Map(eras.map((era) => [era.id, era.order]));
+    const sequence = stations.map((station) => order.get(station.era) ?? 0);
+    expect(sequence).toEqual([...sequence].sort((a, b) => a - b));
+  });
+
+  it('cites a real chapter:verse format', () => {
+    for (const station of stations) {
+      expect(station.reference).toMatch(REFERENCE);
+    }
+  });
+
+  it('never repeats a reference', () => {
+    const references = stations.map((station) => station.reference);
+    expect(new Set(references).size).toBe(references.length);
+  });
+
+  it('fills every field', () => {
+    for (const station of stations) {
+      for (const field of [
+        'title',
+        'period',
+        'place',
+        'reference',
+        'verse',
+        'summary',
+        'tension',
+        'thread'
+      ] as const) {
+        expect(station[field].trim(), `${station.n} ${field}`).not.toBe('');
+      }
+    }
+  });
+
+  it('keeps titles between 2 and 5 words', () => {
+    for (const station of stations) {
+      const words = station.title.trim().split(/\s+/);
+      expect(words.length, station.title).toBeGreaterThanOrEqual(2);
+      expect(words.length, station.title).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it('asks a question in every tension', () => {
+    for (const station of stations) {
+      expect(station.tension.trim().endsWith('?'), station.title).toBe(true);
+    }
+  });
+
+  it('reports exactly the eras that have stations', () => {
+    expect(deliveredEras.map((era) => era.label)).toEqual([
+      'Primórdios',
+      'Patriarcas',
+      'Êxodo',
+      'Conquista e Juízes',
+      'Reino'
+    ]);
+  });
+
+  it('never claims stations for the undelivered eras', () => {
+    const delivered = new Set(deliveredEras.map((era) => era.id));
+    for (const station of stations) {
+      expect(delivered.has(station.era)).toBe(true);
+    }
+    expect(eras).toHaveLength(13);
+  });
+});
