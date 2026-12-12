@@ -7,6 +7,7 @@ export const nav: NavGroup[] = [
     items: [
       { href: '/', label: 'Hoje' },
       { href: '/historia', label: 'A história' },
+      { href: '/jornadas', label: 'Jornadas' },
       { href: '/biblioteca', label: 'Biblioteca' }
     ]
   },
