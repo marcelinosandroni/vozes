@@ -33,10 +33,6 @@
   <p class="lede">
     A Bíblia inteira em 72 estações, agrupadas em 13 eras, na ordem em que o texto foi escrito.
   </p>
-  <p class="delivery">
-    {deliveredEras.length} de {eras.length} eras nesta entrega ·
-    {stations.length} estações
-  </p>
 </header>
 
 <nav class="filters" aria-label="Filtrar por era">
@@ -105,14 +101,6 @@
     line-height: 1.6;
     max-width: 58ch;
     margin: 0;
-  }
-
-  .delivery {
-    margin: 12px 0 0;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-muted);
   }
 
   .filters {
