@@ -1,13 +1,11 @@
 # pnpm settings live here since v10. In pnpm 12 the build-script allowlist is a map.
-# The project is declared explicitly: a settings-only file leaves pnpm guessing which
-# importers exist, and CI answered that guess with ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR.
 packages:
   - '.'
 
-# GitHub runners mount an overlay filesystem where pnpm's hard links race while creating
-# the virtual store, which surfaces as ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR naming a
-# different package on every run. Copying is slower and deterministic.
-packageImportMethod: copy
+# Hoisted layout: the GitHub runner image fails to create the virtual store on every
+# attempt (ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR, a different package each run).
+# Flat node_modules keeps the store and the lockfile, and gives up strictness.
+nodeLinker: hoisted
 
 allowBuilds:
   esbuild: true
