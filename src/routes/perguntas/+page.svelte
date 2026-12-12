@@ -53,7 +53,7 @@
   <p class="verse-ref">Perguntas honestas</p>
   <h1>Perguntas</h1>
   <p class="lede">
-    Trinta perguntas que as pessoas realmente fazem. Três tradições respondem lado a lado, com o
+    Sessenta perguntas que as pessoas realmente fazem. Três tradições respondem lado a lado, com o
     mesmo peso. O VOZES não escolhe vencedor e não diz que uma está certa.
   </p>
 </header>
