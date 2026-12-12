@@ -4,5 +4,10 @@
 packages:
   - '.'
 
+# GitHub runners mount an overlay filesystem where pnpm's hard links race while creating
+# the virtual store, which surfaces as ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR naming a
+# different package on every run. Copying is slower and deterministic.
+packageImportMethod: copy
+
 allowBuilds:
   esbuild: true
