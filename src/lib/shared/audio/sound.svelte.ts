@@ -1,5 +1,6 @@
 import { createAmbient, type AmbientHandle } from './ambient';
 import { profileFor, pickVoice, type VoiceProfile } from './voice-profile';
+import { clipFor, INVITE_CLIP } from './clips';
 
 const SOUND_KEY = 'vozes.sound';
 const INVITED_KEY = 'vozes.sound.invited';
@@ -69,6 +70,73 @@ export function createSound(initialEnabled: boolean) {
     systemVoice = pickVoice(available) as SpeechSynthesisVoice | null;
   }
 
+  /**
+   * Plays a recorded clip. The clips are the real thing — a synthesizer reads the words, but it
+   * does not carry the desert in Moisés or the exhaustion in Jó.
+   */
+  function playClip(src: string, onEnd?: () => void): boolean {
+    if (typeof Audio === 'undefined') return false;
+    try {
+      const audio = new Audio(src);
+      audio.preload = 'auto';
+      speaking = true;
+      ambient?.duck();
+      const done = () => {
+        speaking = false;
+        ambient?.unduck();
+        onEnd?.();
+      };
+      audio.onended = done;
+      audio.onerror = done;
+      void audio.play().catch(done);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function speakWithSynth({ text, voiceId, onEnd }: SpeechOptions) {
+    if (!text) return;
+    const profile: VoiceProfile = profileFor(voiceId ?? '');
+    loadVoice();
+    if (!synth) {
+      onEnd?.();
+      return;
+    }
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (systemVoice) utterance.voice = systemVoice;
+    utterance.lang = systemVoice?.lang ?? 'pt-BR';
+    utterance.rate = profile.rate;
+    utterance.pitch = profile.pitch;
+    speaking = true;
+    ambient?.duck();
+    utterance.onend = () => {
+      speaking = false;
+      ambient?.unduck();
+      onEnd?.();
+    };
+    utterance.onerror = () => {
+      speaking = false;
+      ambient?.unduck();
+      onEnd?.();
+    };
+    synth.speak(utterance);
+  }
+
+  /** A voice by id: the clip when it exists, the synthesizer when it does not. */
+  function speakAs(voiceId: string, text?: string, onEnd?: () => void): void {
+    const clip = clipFor(voiceId);
+    if (clip && playClip(clip, onEnd)) return;
+    speakWithSynth({ text: text ?? '', voiceId, onEnd });
+  }
+
+  /** The first-visit invitation, in the recorded voice. */
+  function speakInvite(text: string, onEnd?: () => void): void {
+    if (playClip(INVITE_CLIP, onEnd)) return;
+    speakWithSynth({ text, voiceId: 'tome', onEnd });
+  }
+
   return {
     get enabled() {
       return enabled;
@@ -91,6 +159,10 @@ export function createSound(initialEnabled: boolean) {
       if (enabled) this.stop();
       else this.start();
     },
+
+    playClip,
+    speakAs,
+    speakInvite,
 
     speak({ text, voiceId, onEnd }: SpeechOptions) {
       if (!text) return;

@@ -1,11 +1,16 @@
 <script lang="ts">
   import type { Voice } from '../domain/voices';
+  import { useSound } from '$shared/audio/context';
+  import { clipFor } from '$shared/audio/clips';
 
   let {
     voice,
     selected = false,
     onselect
   }: { voice: Voice; selected?: boolean; onselect: (id: Voice['id']) => void } = $props();
+
+  const sound = useSound();
+  const hasClip = $derived(clipFor(voice.id) !== null);
 </script>
 
 <li class="card" class:selected>
@@ -15,6 +20,20 @@
   </button>
   {#if selected}
     <p class="tagline">{voice.tagline}</p>
+  {/if}
+  {#if hasClip && sound}
+    <button
+      class="hear"
+      type="button"
+      aria-label="Ouvir {voice.name}"
+      onclick={(event) => {
+        event.stopPropagation();
+        sound.speakAs(voice.id);
+      }}
+    >
+      <span aria-hidden="true">▷</span>
+      <span class="hear-label">ouvir</span>
+    </button>
   {/if}
 </li>
 

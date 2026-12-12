@@ -30,7 +30,7 @@
     dialog?.showModal();
     // A first visit has no gesture yet, so the browser may drop this. The dialog still asks in
     // writing, and the button repeats the question with a real gesture behind it.
-    sound.speak({ text: question, voiceId: 'tome' });
+    sound.speakInvite(question);
   });
 
   function remember() {
