@@ -19,13 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # action-setup reads packageManager from package.json; passing `version` as well makes
+      # it refuse to run with "Multiple versions of pnpm specified".
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Corepack reads packageManager from package.json and serves that exact pnpm, with no
-      # second version to disagree with. action-setup + a cached store was failing on
-      # ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR naming a different package each run.
-      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm exec svelte-kit sync
@@ -39,13 +38,12 @@ jobs:
     needs: quality
     steps:
       - uses: actions/checkout@v4
+      # action-setup reads packageManager from package.json; passing `version` as well makes
+      # it refuse to run with "Multiple versions of pnpm specified".
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Corepack reads packageManager from package.json and serves that exact pnpm, with no
-      # second version to disagree with. action-setup + a cached store was failing on
-      # ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR naming a different package each run.
-      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm exec playwright test
@@ -72,13 +70,12 @@ jobs:
           --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      # action-setup reads packageManager from package.json; passing `version` as well makes
+      # it refuse to run with "Multiple versions of pnpm specified".
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Corepack reads packageManager from package.json and serves that exact pnpm, with no
-      # second version to disagree with. action-setup + a cached store was failing on
-      # ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR naming a different package each run.
-      - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: psql "postgres://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f db/init/00-supabase-roles.sql
         env:
