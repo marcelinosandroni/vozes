@@ -10,6 +10,8 @@
     checkIn,
     dayKey,
     daysBetween,
+    parseSilence,
+    parseState,
     readSilence,
     readState,
     startSilence,
@@ -21,6 +23,9 @@
     type Silence,
     type SilenceLength
   } from '$features/caminho/domain/path';
+  import type { PageData } from './$types';
+
+  let { data }: { data: PageData } = $props();
 
   /** Storage can be blocked (private mode, quota, policy). A blocked store is not an error. */
   function safeStorage(): PathStorage | null {
@@ -34,18 +39,35 @@
     }
   }
 
+  /** The server row is the truth when signed in; the JSON round-trip reuses the parser. */
+  function fromServer(payload: Record<string, unknown> | null): {
+    path: PathState;
+    silence: Silence | null;
+  } {
+    if (!payload) return { path: EMPTY_STATE, silence: null };
+    return {
+      path: parseState(JSON.stringify(payload)),
+      silence: parseSilence(JSON.stringify(payload.silence ?? null))
+    };
+  }
+
   let storage: PathStorage | null = null;
   let path = $state<PathState>(EMPTY_STATE);
   let silence = $state<Silence | null>(null);
   let today = $state(new Date());
   let returnedOn = $state<string | null>(null);
   let gapDays = $state(0);
+  let saving = $state(false);
+  let saveState = $state<string | null>(null);
 
   // One read on mount: the server has no storage, so the panel starts at zero.
   onMount(() => {
     storage = safeStorage();
-    path = readState(storage);
-    silence = readSilence(storage);
+    const loaded = data.signedIn
+      ? fromServer(data.progress)
+      : { path: readState(storage), silence: readSilence(storage) };
+    path = loaded.path;
+    silence = loaded.silence;
     today = new Date();
   });
 
@@ -66,17 +88,57 @@
     path = next;
     gapDays = gap;
     returnedOn = next.returns > before.returns ? dayKey(today) : null;
-    writeState(storage, next);
+    keep(next, silence);
   }
 
   function keepSilence(days: SilenceLength) {
     silence = startSilence(days, today);
-    writeSilence(storage, silence);
+    keep(path, silence);
   }
 
   function endSilence() {
     silence = null;
-    writeSilence(storage, null);
+    keep(path, silence);
+  }
+
+  /**
+   * Two stores, one truth: signed in, the row is the account; signed out, it is this
+   * browser. Writing both would leave a deleted account still walking on the old device.
+   */
+  function keep(next: PathState, nextSilence: Silence | null) {
+    if (!data.signedIn) {
+      writeState(storage, next);
+      writeSilence(storage, nextSilence);
+      return;
+    }
+
+    void persist(next, nextSilence);
+  }
+
+  async function persist(next: PathState, nextSilence: Silence | null) {
+    saving = true;
+    saveState = null;
+
+    const body = new FormData();
+    body.set('day', String(next.day));
+    body.set('returns', String(next.returns));
+    body.set('lastDate', next.lastDate ?? '');
+    body.set('silenceUntil', nextSilence?.until ?? '');
+    body.set('silenceDays', nextSilence ? String(nextSilence.days) : '');
+
+    try {
+      const response = await fetch('?/save', {
+        method: 'POST',
+        body,
+        // Ask for the action's JSON instead of a full page render.
+        headers: { 'x-sveltekit-action': 'true' }
+      });
+      saveState = response.ok ? 'Guardado na sua conta.' : 'Não foi possível guardar agora.';
+    } catch {
+      saveState = 'Não foi possível guardar agora.';
+    } finally {
+      saving = false;
+    }
   }
 </script>
 
@@ -120,9 +182,24 @@
   <p class="message-title">{status.message.title}</p>
   <p class="message-detail">{status.message.detail}</p>
 
-  <button type="button" class="check-in" onclick={doCheckIn} disabled={status.checkedInToday}>
+  <button
+    type="button"
+    class="check-in"
+    onclick={doCheckIn}
+    disabled={status.checkedInToday || saving}
+  >
     {status.checkedInToday ? 'Check-in de hoje já está feito' : 'Fazer o check-in de hoje'}
   </button>
+
+  {#if data.signedIn}
+    <p class="save-state" data-testid="save-state" aria-live="polite">
+      {saving ? 'Guardando…' : (saveState ?? 'Seu progresso está guardado na sua conta.')}
+    </p>
+  {:else}
+    <p class="save-state">
+      Guardado neste navegador. <a href="/entrar">Entrar</a> leva o caminho para qualquer aparelho.
+    </p>
+  {/if}
 </section>
 
 <section aria-labelledby="niveis-title">
@@ -284,6 +361,16 @@
   }
   .check-in {
     width: 100%;
+  }
+
+  .save-state {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+  .save-state a {
+    color: inherit;
   }
 
   .section-title {

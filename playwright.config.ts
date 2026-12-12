@@ -45,6 +45,12 @@ export default defineConfig({
     command: `npm run build && npm run preview -- --port ${port} --host 127.0.0.1`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000
+    timeout: 180_000,
+    // Accounts and progress live in Postgres. The same URL the migrations use, so the
+    // suite and `pnpm run db:migrate` can never point at different databases.
+    env: {
+      DATABASE_URL:
+        process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:54322/postgres'
+    }
   }
 });
