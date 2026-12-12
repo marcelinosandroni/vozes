@@ -3,6 +3,7 @@
   import { createThemeState, readTheme } from '$shared/theme.svelte';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
+  import { onNavigate } from '$app/navigation';
   import { nav } from '$shared/nav';
   import { createSound } from '$shared/audio/sound.svelte';
   import { provideSound } from '$shared/audio/context';
@@ -42,6 +43,24 @@
   }
 
   const current = $derived(page.url.pathname);
+
+  /**
+   * Page change as a cross-fade, using the browser's own View Transitions API. No library, no
+   * layout thrash: the old paint stays until the new one is ready. Browsers without support —
+   * and readers who asked for reduced motion — simply navigate.
+   */
+  onNavigate((navigation) => {
+    if (!browser) return;
+    if (!document.startViewTransition) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    return new Promise<void>((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
+  });
 </script>
 
 <a class="skip" href="#main">Ir para o conteúdo</a>
@@ -173,6 +192,33 @@
     color: var(--color-ink-soft);
     text-decoration: none;
     font-size: 0.89rem;
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out,
+      padding-left 160ms ease-out;
+  }
+  /* A gold bar grows on the current item; hover only tints. Shifting text would be noise. */
+  .group a {
+    position: relative;
+  }
+  .group a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--color-gold);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .group a.current::before {
+    transform: scaleY(1);
+  }
+  .group a.current {
+    padding-left: 14px;
   }
   .group a:hover {
     background: color-mix(in oklab, var(--color-gold) 8%, transparent);
