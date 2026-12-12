@@ -77,7 +77,8 @@
     </button>
   </aside>
 
-  <main id="main">{@render children()}</main>
+  <!-- tabindex lets the skip link move focus here, which is what a skip link is for. -->
+  <main id="main" tabindex="-1">{@render children()}</main>
 
   <nav class="tabbar" aria-label="Atalhos">
     {#each tabItems as item (item.href)}
@@ -107,7 +108,7 @@
 
   .shell {
     display: grid;
-    grid-template-columns: 252px 1fr;
+    grid-template-columns: 252px minmax(0, 1fr);
     min-height: 100vh;
   }
 
@@ -202,6 +203,9 @@
   main {
     padding: 44px clamp(20px, 5vw, 72px) 72px;
     max-width: 1080px;
+    /* A grid item with 1fr has an automatic minimum of min-content: a page with a
+       horizontally scrolling strip would then widen the whole document. */
+    min-width: 0;
   }
 
   .tabbar {
@@ -210,22 +214,56 @@
 
   @media (max-width: 860px) {
     .shell {
-      grid-template-columns: 1fr;
-      padding-bottom: 62px;
+      grid-template-columns: minmax(0, 1fr);
     }
     .rail {
       position: static;
+      min-width: 0;
       height: auto;
-      flex-direction: row;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
+      gap: 8px;
+      padding: 8px 12px 0;
       border-right: 0;
       border-bottom: 1px solid var(--color-line);
+      background: var(--color-parchment-deep);
       overflow: visible;
     }
+    .brand {
+      padding: 4px 2px;
+    }
     .rail nav {
+      display: flex;
+      min-width: 0;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .rail nav::-webkit-scrollbar {
       display: none;
+    }
+    .group {
+      display: contents;
+    }
+    .group-title {
+      display: none;
+    }
+    .group + .group {
+      margin-top: 0;
+    }
+    .group ul {
+      display: flex;
+      gap: 4px;
+    }
+    .group a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .group a.current {
+      border-color: color-mix(in oklab, var(--color-gold) 45%, transparent);
     }
     .theme {
       margin: 0 0 0 auto;
@@ -237,28 +275,7 @@
       padding: 24px 18px 40px;
     }
     .tabbar {
-      position: fixed;
-      inset: auto 0 0 0;
-      z-index: 10;
-      display: grid;
-      grid-auto-flow: column;
-      background: var(--color-card);
-      border-top: 1px solid var(--color-line);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .tabbar a {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 56px;
-      font-size: 0.72rem;
-      text-align: center;
-      text-decoration: none;
-      color: var(--color-muted);
-    }
-    .tabbar a.current {
-      color: var(--color-ink);
-      box-shadow: inset 0 2px 0 var(--color-gold);
+      display: none;
     }
   }
 </style>
