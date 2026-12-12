@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test';
 
 const cards = '[data-question-id]';
 
-test('lists all thirty questions', async ({ page }) => {
+test('lists all sixty questions', async ({ page }) => {
   await page.goto('/perguntas');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Perguntas' })).toBeVisible();
-  await expect(page.locator(cards)).toHaveCount(30);
-  await expect(page.getByText(/30\s*de\s*30\s*perguntas/)).toBeVisible();
+  await expect(page.locator(cards)).toHaveCount(60);
+  await expect(page.getByText(/60\s*de\s*60\s*perguntas/)).toBeVisible();
 });
 
 test('search narrows the list to the question about the word', async ({ page }) => {
