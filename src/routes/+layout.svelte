@@ -9,6 +9,7 @@
   import { provideSound } from '$shared/audio/context';
   import SoundToggle from '$shared/ui/SoundToggle.svelte';
   import SoundInvite from '$shared/ui/SoundInvite.svelte';
+  import LocalViewport from '$shared/ui/LocalViewport.svelte';
 
   let { children } = $props();
 
@@ -21,6 +22,9 @@
     : 'light';
 
   const theme = createThemeState(initial, storage);
+
+  // Narrow windows get a disclosure instead of a strip of links you have to drag sideways.
+  let menuOpen = $state(false);
 
   const sound = provideSound(
     createSound(browser ? storage?.getItem('vozes.sound') === 'on' : false)
@@ -71,8 +75,42 @@
       <span class="brand-mark" aria-hidden="true">✦</span>
       <span class="brand-name">VOZES</span>
     </a>
+    <LocalViewport />
 
-    <nav>
+    <button
+      class="menu-btn"
+      type="button"
+      aria-expanded={menuOpen}
+      aria-controls="mobile-menu"
+      onclick={() => (menuOpen = !menuOpen)}
+    >
+      <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+      <span class="menu-label">Menu</span>
+    </button>
+
+    {#if menuOpen}
+      <div class="mobile-menu" id="mobile-menu">
+        {#each nav as group, index (group.title)}
+          <div class="mobile-group">
+            <p class="group-title" id="mobile-group-{index}">{group.title}</p>
+            <ul aria-labelledby="mobile-group-{index}">
+              {#each group.items as item (item.href)}
+                <li>
+                  <a
+                    href={item.href}
+                    class:crisis={item.tone === 'crisis'}
+                    aria-current={current === item.href ? 'page' : undefined}
+                    onclick={() => (menuOpen = false)}>{item.label}</a
+                  >
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/each}
+      </div>
+    {/if}
+
+    <nav class="rail-nav">
       {#each nav as group, index (group.title)}
         <div class="group">
           <p class="group-title" id="nav-group-{index}">{group.title}</p>
@@ -258,6 +296,12 @@
     min-width: 0;
   }
 
+  /* The disclosure only exists on narrow windows. */
+  .menu-btn,
+  .mobile-menu {
+    display: none;
+  }
+
   @media (max-width: 860px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
@@ -266,23 +310,92 @@
       position: static;
       min-width: 0;
       height: auto;
-      gap: 8px;
-      padding: 8px 12px 0;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
       border-right: 0;
       border-bottom: 1px solid var(--color-line);
       background: var(--color-parchment-deep);
       overflow: visible;
     }
+    .mobile-menu {
+      flex: 1 0 100%;
+    }
+    .theme {
+      order: 2;
+    }
+    .rail > :global(.sound-toggle),
+    .rail > :global(.local-size) {
+      order: 1;
+    }
     .brand {
       padding: 4px 2px;
     }
-    .rail nav {
+    /* No sideways strip: fourteen links never fit 626px, and dragging to find one is not a menu. */
+    .rail-nav {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 0 14px;
+      border: 1px solid var(--color-line);
+      border-radius: 999px;
+      background: var(--color-card);
+      color: var(--color-ink);
+      font: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .menu-btn[aria-expanded='true'] {
+      border-color: color-mix(in oklab, var(--color-gold) 55%, transparent);
+      color: var(--color-gold-deep, var(--color-gold));
+    }
+    .mobile-menu {
+      display: grid;
+      gap: 14px;
+      width: 100%;
+      padding: 14px 0 6px;
+      border-top: 1px solid var(--color-line);
+    }
+    .mobile-group ul {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mobile-group a {
       display: flex;
-      min-width: 0;
-      gap: 4px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      scrollbar-width: none;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 9px;
+      color: var(--color-ink);
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .mobile-group a[aria-current='page'] {
+      background: color-mix(in oklab, var(--color-gold) 14%, transparent);
+      color: var(--color-gold-deep, var(--color-gold));
+      font-weight: 600;
+    }
+    .mobile-group a.crisis {
+      color: var(--color-ox);
+    }
+    .mobile-group .group-title {
+      display: block;
+      margin: 0 0 4px;
+      padding: 0 10px;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-muted);
     }
     .rail nav::-webkit-scrollbar {
       display: none;
