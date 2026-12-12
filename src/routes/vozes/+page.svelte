@@ -2,6 +2,10 @@
   import Conversation from '$features/vozes/ui/Conversation.svelte';
   import VoiceCard from '$features/vozes/ui/VoiceCard.svelte';
   import { VOICES, type VoiceId } from '$features/vozes/domain/voices';
+  import { useSound } from '$shared/audio/context';
+  import { profileFor } from '$shared/audio/voice-profile';
+
+  const sound = useSound();
 
   let selectedId = $state<VoiceId | null>(null);
   const selected = $derived(VOICES.find((voice) => voice.id === selectedId) ?? null);
@@ -34,6 +38,22 @@
 </section>
 
 {#if selected}
+  <div class="listen">
+    <button
+      type="button"
+      onclick={() =>
+        sound?.speak({
+          text: `${profileFor(selected.id).greet} ${selected.fragments[0].text}`,
+          voiceId: selected.id
+        })}
+    >
+      <span aria-hidden="true">▶</span> Ouvir {selected.name}
+    </button>
+    <p class="listen-hint">
+      Voz do sistema, sem gravação e sem internet. Serve para sentir o ritmo de cada personagem.
+    </p>
+  </div>
+
   {#key selected.id}
     <Conversation voice={selected} />
   {/key}
@@ -76,6 +96,36 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .listen {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 22px 0 8px;
+  }
+  .listen button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-gold);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-gold);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .listen button:hover {
+    background: color-mix(in oklab, var(--color-gold) 10%, transparent);
+  }
+  .listen-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+    max-width: 46ch;
   }
 
   .prompt {

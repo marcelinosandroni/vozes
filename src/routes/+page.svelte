@@ -2,6 +2,10 @@
   import { todayVerse } from '$features/hoje/today';
   import { VOICES } from '$features/vozes/domain/voices';
   import { EMPTY_STATE, LEVELS, STATE_KEY, type PathState } from '$features/caminho/domain/path';
+  import { useSound } from '$shared/audio/context';
+  import { profileFor } from '$shared/audio/voice-profile';
+
+  const sound = useSound();
 
   const verse = todayVerse(new Date());
 
@@ -89,7 +93,20 @@
     <p class="voice-line">“{fragment.text}”</p>
     <p class="voice-ref">{fragment.reference}</p>
   </div>
-  <a class="more" href="/vozes">Conversar com {voice.name} →</a>
+  <div class="voice-actions">
+    <button
+      type="button"
+      class="listen"
+      onclick={() =>
+        sound?.speak({
+          text: `${profileFor(voice.id).greet} ${fragment.text}`,
+          voiceId: voice.id
+        })}
+    >
+      <span aria-hidden="true">▶</span> Ouvir {voice.name}
+    </button>
+    <a class="more" href="/vozes">Conversar com {voice.name} →</a>
+  </div>
 </section>
 
 <section class="path" aria-labelledby="caminho-title">
@@ -280,6 +297,30 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-muted);
+  }
+
+  .voice-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .listen {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 16px;
+    border: 1px solid var(--color-gold);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--color-gold);
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .listen:hover {
+    background: color-mix(in oklab, var(--color-gold) 10%, transparent);
   }
 
   .more {
