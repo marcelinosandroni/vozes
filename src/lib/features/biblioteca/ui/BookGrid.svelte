@@ -95,6 +95,7 @@
     color: var(--color-ink);
     cursor: pointer;
     font-size: 0.9rem;
+    box-shadow: 0 14px 30px -26px color-mix(in oklab, var(--color-ink) 55%, transparent);
   }
   .book:hover {
     border-color: var(--color-gold);

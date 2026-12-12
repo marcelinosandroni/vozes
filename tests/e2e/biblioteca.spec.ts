@@ -46,6 +46,48 @@ test('a theme search reaches the seeded verse', async ({ page }) => {
   await expect(page.getByText(/ansiedade/i).first()).toBeVisible();
 });
 
+test('a word search keeps its own panel, not the reference one', async ({ page }) => {
+  await page.goto('/biblioteca');
+
+  await page.getByRole('searchbox', { name: /referência/i }).fill('pastor');
+
+  await expect(page.locator('.results .eyebrow')).toHaveText('Palavra');
+});
+
+test('the search row sticks under the header and keeps the query in sight', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/biblioteca');
+
+  const field = page.getByRole('searchbox', { name: /referência/i });
+  const before = await field.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.evaluate(() => window.scrollTo(0, 1400));
+
+  const after = await field.boundingBox();
+  expect(after).not.toBeNull();
+  expect(after!.y).toBeGreaterThanOrEqual(0);
+  expect(after!.y).toBeLessThan(120);
+  expect(after!.y).toBeLessThan(before!.y);
+
+  await field.fill('ansiedade');
+  await page.evaluate(() => window.scrollTo(0, 1600));
+
+  await expect(field).toBeVisible();
+  await expect(field).toHaveValue('ansiedade');
+  await expect(page.getByText(/Buscando “ansiedade” nos 66 livros/)).toBeVisible();
+});
+
+test('an empty search says so, and invents nothing to fill the screen', async ({ page }) => {
+  await page.goto('/biblioteca');
+
+  await page.getByRole('searchbox', { name: /referência/i }).fill('zebedeu-quimera');
+
+  await expect(page.getByText('Nada encontrado', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Nada é inventado para preencher a tela/)).toBeVisible();
+  await expect(page.locator('.verses')).toHaveCount(0);
+});
+
 test('no horizontal overflow at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/biblioteca');

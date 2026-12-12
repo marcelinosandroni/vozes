@@ -8,6 +8,7 @@
   import type { SeedVerse } from '$features/biblioteca/domain/verses';
   import { search, versesForBook } from '$features/biblioteca/domain/search';
   import BookGrid from '$features/biblioteca/ui/BookGrid.svelte';
+  import Crest from '$shared/ui/Crest.svelte';
 
   let query = $state('');
   let selectedId = $state<string | null>(null);
@@ -19,6 +20,7 @@
   });
 
   const result = $derived(search(query));
+  const searching = $derived(query.trim() !== '');
   const selected = $derived(selectedId === null ? null : (bookById(selectedId) ?? null));
   const selectedVerses = $derived(selected ? versesForBook(selected.id) : []);
 
@@ -40,7 +42,8 @@
   />
 </svelte:head>
 
-<header class="head">
+<header class="head rise">
+  <Crest />
   <h1>Biblioteca</h1>
   <p class="lede">
     Os 66 livros, na ordem em que se leem. O app mostra o que tem e diz quando não tem — nunca
@@ -49,22 +52,29 @@
   <p class="totals">{totals.books} livros · {totals.chapters} capítulos</p>
 </header>
 
-<form class="search" role="search" onsubmit={(event) => event.preventDefault()}>
-  <label for="biblioteca-busca">Referência, palavra ou tema</label>
-  <input
-    id="biblioteca-busca"
-    type="search"
-    bind:value={query}
-    placeholder="jo 3:16 · pastor · ansiedade"
-    autocomplete="off"
-    spellcheck="false"
-  />
-  <p class="hint">
-    Três jeitos de achar: a referência (<span class="mono">jo 3:16</span>), uma palavra (<span
-      class="mono">pastor</span
-    >) ou um tema (<span class="mono">ansiedade</span>).
-  </p>
-</form>
+<!-- The search row is the one control used twice: it stays while the shelf scrolls. -->
+<div class="search-bar">
+  <form class="search" role="search" onsubmit={(event) => event.preventDefault()}>
+    <label for="biblioteca-busca">Referência, palavra ou tema</label>
+    <input
+      id="biblioteca-busca"
+      type="search"
+      bind:value={query}
+      placeholder="jo 3:16 · pastor · ansiedade"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    {#if searching}
+      <p class="now">Buscando “{query}” nos {totals.books} livros.</p>
+    {:else}
+      <p class="hint">
+        Três jeitos de achar: a referência (<span class="mono">jo 3:16</span>), uma palavra (<span
+          class="mono">pastor</span
+        >) ou um tema (<span class="mono">ansiedade</span>).
+      </p>
+    {/if}
+  </form>
+</div>
 
 <div aria-live="polite">
   {#if query.trim() !== ''}
@@ -114,6 +124,10 @@
             >pastor</span
           >) ou um tema (<span class="mono">ansiedade</span>).
         </p>
+        <p class="honest">
+          Nada é inventado para preencher a tela. O app procura o que você digitou e, quando não
+          acha, diz que não achou.
+        </p>
       {/if}
     </section>
   {/if}
@@ -146,6 +160,8 @@
     >
   </section>
 {/if}
+
+<p class="ornament" aria-hidden="true">✦</p>
 
 <BookGrid {groups} {selectedId} onselect={open} />
 
@@ -192,8 +208,17 @@
     text-transform: uppercase;
   }
 
+  /* Sticky under the layout header: the field is used twice, and must not scroll away. */
+  .search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    margin: 0 0 22px;
+    padding: 12px 0 10px;
+    background: var(--color-parchment);
+    border-bottom: 1px solid var(--color-line);
+  }
   .search {
-    margin-bottom: 26px;
     max-width: 560px;
   }
   label {
@@ -224,6 +249,13 @@
     color: var(--color-muted);
     font-size: 0.8rem;
     line-height: 1.5;
+  }
+  .now {
+    margin: 8px 0 0;
+    color: var(--color-gold);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
   .mono {
     font-family: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -342,6 +374,10 @@
     color: var(--color-ink-soft);
     font-size: 0.85rem;
     line-height: 1.55;
+  }
+
+  .ornament {
+    margin: 0 0 18px;
   }
 
   @media (max-width: 420px) {

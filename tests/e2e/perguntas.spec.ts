@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const cards = '[data-question-id]';
+const themes = '[data-testid="temas"]';
 
 test('lists all sixty questions', async ({ page }) => {
   await page.goto('/perguntas');
@@ -8,6 +9,60 @@ test('lists all sixty questions', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Perguntas' })).toBeVisible();
   await expect(page.locator(cards)).toHaveCount(60);
   await expect(page.getByText(/60\s*de\s*60\s*perguntas/)).toBeVisible();
+});
+
+test('the theme row filters the list, counts it, and clears back to sixty', async ({ page }) => {
+  await page.goto('/perguntas');
+
+  const bar = page.locator(themes);
+  await expect(bar).toBeVisible();
+
+  const money = bar.getByRole('button', { name: /Dinheiro e trabalho/ });
+  await expect(money).toContainText('4');
+  await money.click();
+
+  await expect(money).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(cards)).toHaveCount(4);
+  await expect(page.getByText(/4\s*de\s*60\s*perguntas/)).toBeVisible();
+
+  const all = bar.getByRole('button', { name: /^Todos/ });
+  await all.click();
+
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(cards)).toHaveCount(60);
+  await expect(page.getByText(/60\s*de\s*60\s*perguntas/)).toBeVisible();
+});
+
+test('the theme row stays under the page header while the list scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/perguntas');
+
+  const bar = page.locator(themes);
+  const before = await bar.boundingBox();
+  expect(before).not.toBeNull();
+
+  await page.evaluate(() => window.scrollTo(0, 900));
+
+  const after = await bar.boundingBox();
+  expect(after).not.toBeNull();
+  expect(after!.y).toBeGreaterThanOrEqual(0);
+  expect(after!.y).toBeLessThan(90);
+  expect(after!.y).toBeLessThan(before!.y);
+});
+
+test('a search ignores the theme filter and says so', async ({ page }) => {
+  await page.goto('/perguntas');
+
+  await page
+    .locator(themes)
+    .getByRole('button', { name: /Dinheiro e trabalho/ })
+    .click();
+  await page.getByLabel('Buscar pergunta').fill('purgatório');
+
+  await expect(page.getByText(/busca ativa/i)).toBeVisible();
+  // The purgatory question is not in the money theme: the search covers all sixty.
+  await expect(page.locator(cards)).toHaveCount(1);
+  await expect(page.locator(cards).first()).toContainText('morrer com coisas por resolver');
 });
 
 test('search narrows the list to the question about the word', async ({ page }) => {
@@ -84,6 +139,18 @@ test('keyboard alone opens a question and Escape returns to the list', async ({ 
   const search = page.getByLabel('Buscar pergunta');
   await search.focus();
   await search.fill('me tira da fé');
+
+  // One Tab reaches the theme row — the roving tabindex keeps it to a single stop — and the
+  // next Tab reaches the first card.
+  await page.keyboard.press('Tab');
+  await expect(page.locator(themes).getByRole('button', { name: /^Todos/ })).toBeFocused();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(
+    page.locator(themes).getByRole('button', { name: /Dor e sofrimento/ })
+  ).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(page.locator(themes).getByRole('button', { name: /^Todos/ })).toBeFocused();
 
   await page.keyboard.press('Tab');
   const focused = await page.evaluate(
