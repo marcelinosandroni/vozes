@@ -11,6 +11,13 @@ const offset = createHash('sha1').update(process.cwd()).digest()[0] % 200;
 const port = Number(process.env.PW_PORT ?? 4200 + offset);
 const baseURL = `http://127.0.0.1:${port}`;
 
+/**
+ * The app asks about sound on the first desktop visit. That modal is correct for a person and
+ * fatal for a suite, so every test starts already answered; `sound.spec.ts` clears the flag
+ * itself to exercise the question.
+ */
+const stateFile = 'test-results/state.json';
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
@@ -20,8 +27,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
+  globalSetup: './tests/global-setup.ts',
   use: {
     baseURL,
+    storageState: stateFile,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },

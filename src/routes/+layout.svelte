@@ -3,7 +3,11 @@
   import { createThemeState, readTheme } from '$shared/theme.svelte';
   import { browser } from '$app/environment';
   import { page } from '$app/state';
-  import { nav, tabItems } from '$shared/nav';
+  import { nav } from '$shared/nav';
+  import { createSound } from '$shared/audio/sound.svelte';
+  import { provideSound } from '$shared/audio/context';
+  import SoundToggle from '$shared/ui/SoundToggle.svelte';
+  import SoundInvite from '$shared/ui/SoundInvite.svelte';
 
   let { children } = $props();
 
@@ -16,6 +20,10 @@
     : 'light';
 
   const theme = createThemeState(initial, storage);
+
+  const sound = provideSound(
+    createSound(browser ? storage?.getItem('vozes.sound') === 'on' : false)
+  );
 
   $effect(() => {
     theme.apply();
@@ -65,6 +73,8 @@
       {/each}
     </nav>
 
+    <SoundToggle />
+
     <button
       class="theme"
       type="button"
@@ -80,15 +90,9 @@
   <!-- tabindex lets the skip link move focus here, which is what a skip link is for. -->
   <main id="main" tabindex="-1">{@render children()}</main>
 
-  <nav class="tabbar" aria-label="Atalhos">
-    {#each tabItems as item (item.href)}
-      <a
-        href={item.href}
-        class:current={current === item.href}
-        aria-current={current === item.href ? 'page' : undefined}>{item.label}</a
-      >
-    {/each}
-  </nav>
+  {#if browser}
+    <SoundInvite />
+  {/if}
 </div>
 
 <style>
@@ -208,10 +212,6 @@
     min-width: 0;
   }
 
-  .tabbar {
-    display: none;
-  }
-
   @media (max-width: 860px) {
     .shell {
       grid-template-columns: minmax(0, 1fr);
@@ -273,9 +273,6 @@
     }
     main {
       padding: 24px 18px 40px;
-    }
-    .tabbar {
-      display: none;
     }
   }
 </style>
