@@ -46,10 +46,10 @@
     </a>
 
     <nav>
-      {#each nav as group (group.title)}
+      {#each nav as group, index (group.title)}
         <div class="group">
-          <h2 class="group-title">{group.title}</h2>
-          <ul>
+          <p class="group-title" id="nav-group-{index}">{group.title}</p>
+          <ul aria-labelledby="nav-group-{index}">
             {#each group.items as item (item.href)}
               <li>
                 <a
