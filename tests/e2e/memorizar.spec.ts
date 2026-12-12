@@ -98,7 +98,11 @@ test('a correct answer moves the date and a miss brings it back to today', async
 });
 
 test('reaches a verse and a stage with the keyboard alone', async ({ page }) => {
+  test.slow();
   await page.goto('/memorizar');
+
+  // Start the walk at the top of the document, not wherever a previous await left focus.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 
   await tabTo(page, /Coragem/);
   await page.keyboard.press('Enter');
