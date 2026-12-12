@@ -17,16 +17,16 @@ Static-first SvelteKit app. Free, no ads, no paywall, no tracking, no denominati
 ## Run
 
 ```bash
-npm install
-npm run db:up        # postgres on 54322, supabase-compatible roles
-npm run db:migrate
-npm run dev
+pnpm install
+pnpm run db:up        # postgres on 54322, supabase-compatible roles
+pnpm run db:migrate
+pnpm run dev
 ```
 
 ```bash
-npm run check        # svelte-check
-npx vitest run       # unit
-npx playwright test  # e2e (builds and previews)
+pnpm run check             # svelte-check
+pnpm exec vitest run       # unit
+pnpm exec playwright test  # e2e (builds and previews)
 ```
 
 ## Where things live

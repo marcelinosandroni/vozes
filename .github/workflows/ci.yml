@@ -19,16 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npx svelte-kit sync
-      - run: npm run check
-      - run: npx vitest run --coverage
-      - run: npm run build
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm exec svelte-kit sync
+      - run: pnpm run check
+      - run: pnpm exec vitest run --coverage
+      - run: pnpm run build
 
   e2e:
     name: e2e · playwright
@@ -36,13 +39,16 @@ jobs:
     needs: quality
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -66,17 +72,20 @@ jobs:
           --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: psql "postgres://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f db/init/00-supabase-roles.sql
         env:
           PGPASSWORD: postgres
-      - run: npm run db:migrate
+      - run: pnpm run db:migrate
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54322/postgres
-      - run: npm run db:migrate
+      - run: pnpm run db:migrate
         env:
           DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54322/postgres

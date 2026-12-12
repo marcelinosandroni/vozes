@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "typecheck": "npm run check",
+    "typecheck": "pnpm run check",
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "test:unit": "vitest",
@@ -19,7 +19,7 @@
     "test:e2e": "playwright test",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
-    "db:reset": "docker compose down -v && npm run db:up && npm run db:migrate",
+    "db:reset": "docker compose down -v && pnpm run db:up && pnpm run db:migrate",
     "db:migrate": "node scripts/migrate.mjs"
   },
   "devDependencies": {
@@ -44,5 +44,6 @@
   "dependencies": {
     "postgres": "^3.4.7",
     "zod": "^4.1.12"
-  }
+  },
+  "packageManager": "pnpm@12.15.0"
 }

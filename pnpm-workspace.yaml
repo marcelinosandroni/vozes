@@ -1,0 +1,5 @@
+# pnpm settings live here since v10. In pnpm 12 the build-script allowlist is a map.
+# esbuild ships a postinstall that pnpm blocks by default; it is a known native binary,
+# so it is the only dependency allowed to run a build script.
+allowBuilds:
+  esbuild: true
