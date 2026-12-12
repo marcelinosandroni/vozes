@@ -1,4 +1,15 @@
+import { createHash } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
+
+/**
+ * Several git worktrees can run this suite at the same time. A fixed port makes one run
+ * reuse another branch's preview build and test the wrong application, so the port is
+ * derived from the checkout path: same worktree, same port; different worktree, different
+ * port.
+ */
+const offset = createHash('sha1').update(process.cwd()).digest()[0] % 200;
+const port = Number(process.env.PW_PORT ?? 4200 + offset);
+const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -7,7 +18,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },
@@ -19,8 +30,8 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } }
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --host 127.0.0.1',
-    url: 'http://127.0.0.1:4173',
+    command: `npm run build && npm run preview -- --port ${port} --host 127.0.0.1`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000
   }

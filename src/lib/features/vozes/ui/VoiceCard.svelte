@@ -1,0 +1,66 @@
+<script lang="ts">
+  import type { Voice } from '../domain/voices';
+
+  let {
+    voice,
+    selected = false,
+    onselect
+  }: { voice: Voice; selected?: boolean; onselect: (id: Voice['id']) => void } = $props();
+</script>
+
+<li class="card" class:selected>
+  <button type="button" aria-pressed={selected} onclick={() => onselect(voice.id)}>
+    <span class="name">{voice.name}</span>
+    <span class="era verse-ref">{voice.era}</span>
+  </button>
+  {#if selected}
+    <p class="tagline">{voice.tagline}</p>
+  {/if}
+</li>
+
+<style>
+  .card {
+    list-style: none;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-card);
+    padding: 4px;
+    min-width: 0;
+  }
+  .card.selected {
+    border-color: var(--color-gold);
+    background: color-mix(in oklab, var(--color-gold) 6%, var(--color-card));
+  }
+
+  button {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    min-height: 64px;
+    justify-content: center;
+    padding: 12px 14px;
+    background: transparent;
+    border: 0;
+    border-radius: 9px;
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  button:hover {
+    background: color-mix(in oklab, var(--color-gold) 8%, transparent);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+  }
+
+  .tagline {
+    margin: 0;
+    padding: 0 14px 12px;
+    color: var(--color-ink-soft);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+</style>
