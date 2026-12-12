@@ -9,6 +9,13 @@
 
   const verse = todayVerse(new Date());
 
+  const greeting = (() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Bom dia';
+    if (hour < 18) return 'Boa tarde';
+    return 'Boa noite';
+  })();
+
   const dateLabel = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
     day: 'numeric',
@@ -65,13 +72,21 @@
   />
 </svelte:head>
 
-<header class="head">
+<header class="head rise">
+  <svg class="crest" viewBox="0 0 160 28" aria-hidden="true">
+    <path d="M4 14h44" />
+    <path d="M156 14h-44" />
+    <path d="M80 4c4 6 9 8 13 10-4 2-9 4-13 10-4-6-9-8-13-10 4-2 9-4 13-10z" />
+    <circle cx="58" cy="14" r="1.6" />
+    <circle cx="102" cy="14" r="1.6" />
+  </svg>
+  <p class="welcome">{greeting}</p>
   <p class="date">{dateLabel}</p>
   <h1>Hoje</h1>
   <p class="lede">{verse.greeting}</p>
 </header>
 
-<section class="hero" aria-labelledby="verso-title">
+<section class="hero rise" aria-labelledby="verso-title">
   <p class="rule" aria-hidden="true"></p>
   <p class="verse-ref" id="verso-title">{verse.reference}</p>
   <blockquote class="scripture">
@@ -83,7 +98,9 @@
   <p class="context">{verse.context}</p>
 </section>
 
-<section class="voice" aria-labelledby="voz-title">
+<p class="ornament" aria-hidden="true">✦</p>
+
+<section class="voice rise" aria-labelledby="voz-title">
   <h2 class="section-title" id="voz-title">Hoje quem fala</h2>
   <div class="voice-card">
     <div class="voice-who">
@@ -173,8 +190,28 @@
   .head {
     margin-bottom: 40px;
   }
+  .crest {
+    width: 160px;
+    height: 28px;
+    margin: 0 0 14px;
+    fill: none;
+    stroke: color-mix(in oklab, var(--color-gold) 75%, transparent);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+  .crest circle {
+    fill: color-mix(in oklab, var(--color-gold) 75%, transparent);
+    stroke: none;
+  }
+  .welcome {
+    margin: 0 0 4px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: color-mix(in oklab, var(--color-gold) 85%, var(--color-ink));
+  }
   .date {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     font-size: 0.7rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -257,17 +294,21 @@
     font-weight: 700;
   }
   section + section {
-    border-top: 1px solid var(--color-line);
     padding-top: 30px;
-    margin-top: 34px;
+    margin-top: 30px;
   }
 
   .voice-card {
-    background: var(--color-card);
-    border: 1px solid var(--color-line);
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-gold) 5%, var(--color-card)),
+      var(--color-card)
+    );
+    border: 1px solid color-mix(in oklab, var(--color-gold) 26%, var(--color-line));
     border-left: 3px solid var(--color-gold);
-    border-radius: 0 12px 12px 0;
-    padding: 20px 24px;
+    border-radius: 0 14px 14px 0;
+    padding: 22px 26px;
+    box-shadow: 0 18px 40px -30px color-mix(in oklab, var(--color-ink) 60%, transparent);
   }
   .voice-who {
     display: flex;
@@ -390,6 +431,7 @@
     border: 1px solid var(--color-line);
     border-radius: 12px;
     background: var(--color-card);
+    box-shadow: 0 14px 30px -26px color-mix(in oklab, var(--color-ink) 55%, transparent);
     text-decoration: none;
     color: var(--color-ink);
     transition:

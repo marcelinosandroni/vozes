@@ -41,6 +41,58 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/*
+ * Paper grain. An inline SVG turbulence tile, 120×120, at 3.5% — the page stops being a flat
+ * colour without a single byte over the wire. Fixed, so scrolling does not swim.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.dark body::before {
+  mix-blend-mode: screen;
+  opacity: 0.12;
+}
+
+/* A warm wash in the corner: depth without decoration. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70% 50% at 88% -10%,
+      color-mix(in oklab, var(--color-gold) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      55% 45% at 0% 100%,
+      color-mix(in oklab, var(--color-ox) 9%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 30% at 50% 110%,
+      color-mix(in oklab, var(--color-gold) 10%, transparent),
+      transparent 70%
+    );
+}
+
+/* Everything paints above the texture. */
+.shell {
+  position: relative;
+  z-index: 1;
 }
 
 /* Typography: serif only where Scripture is quoted. */
@@ -56,6 +108,55 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-muted);
+}
+
+/* An ornament that separates sections the way a printed book does. */
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: color-mix(in oklab, var(--color-gold) 70%, transparent);
+  font-size: 0.72rem;
+  letter-spacing: 0.5em;
+}
+.ornament::before,
+.ornament::after {
+  content: '';
+  height: 1px;
+  width: 54px;
+  background: linear-gradient(90deg, transparent, var(--color-line));
+}
+.ornament::after {
+  background: linear-gradient(90deg, var(--color-line), transparent);
+}
+
+/* Entrance: content rises once, staggered by nth-child. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 480ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.rise:nth-child(2) {
+  animation-delay: 70ms;
+}
+.rise:nth-child(3) {
+  animation-delay: 140ms;
+}
+.rise:nth-child(4) {
+  animation-delay: 210ms;
+}
+.rise:nth-child(5) {
+  animation-delay: 280ms;
 }
 
 :focus-visible {
