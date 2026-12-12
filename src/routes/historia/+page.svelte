@@ -103,24 +103,32 @@
     margin: 0;
   }
 
+  /* One scrollable row instead of two ragged lines of pills that competed with the title. */
   .filters {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 26px 0 22px;
+    gap: 4px;
+    margin: 20px 0 26px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--color-line);
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
   }
 
   .filters a {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 44px;
-    padding: 8px 14px;
-    border: 1px solid var(--color-line);
-    border-radius: 999px;
-    color: var(--color-ink-soft);
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-muted);
     text-decoration: none;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
 
   .filters a:hover {
@@ -128,9 +136,9 @@
   }
 
   .filters a[aria-current='true'] {
-    border-color: var(--color-gold);
-    background: color-mix(in oklab, var(--color-gold) 12%, transparent);
+    border-bottom-color: var(--color-gold);
     color: var(--color-ink);
+    font-weight: 600;
   }
 
   .count {
@@ -145,12 +153,20 @@
     align-items: start;
   }
 
+  .index {
+    position: sticky;
+    top: 18px;
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
   .index ol {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 2px;
+    gap: 1px;
   }
 
   .index a {
@@ -192,11 +208,13 @@
   }
 
   .pager {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 18px;
+  }
+  .pager a:only-child {
+    grid-column: span 2;
   }
 
   .pager a {
@@ -221,11 +239,24 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    .index {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
     .index ol {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       padding-bottom: 6px;
+    }
+
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .pager a:only-child {
+      grid-column: auto;
     }
 
     .index a {
