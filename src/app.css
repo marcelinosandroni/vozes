@@ -95,6 +95,14 @@ body::after {
   z-index: 1;
 }
 
+/*
+ * One screen title per page, so the browser can morph it across a navigation. A page with two
+ * h1 would break the rule — none has.
+ */
+main h1 {
+  view-transition-name: page-title;
+}
+
 /* Typography: serif only where Scripture is quoted. */
 .scripture {
   font-family: var(--font-serif);
@@ -157,6 +165,56 @@ body::after {
 }
 .rise:nth-child(5) {
   animation-delay: 280ms;
+}
+
+/*
+ * Navigation as a cross-fade, and the screen title as the one persistent element that morphs
+ * between pages. The title carries `view-transition-name` in the layout.
+ */
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: vt-out 70ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: vt-in 150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* The title does not fade with the page: it slides, so the eye keeps its anchor. */
+::view-transition-old(page-title) {
+  animation: vt-out 70ms ease-in both;
+}
+::view-transition-new(page-title) {
+  animation: vt-in 170ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page-title),
+  ::view-transition-new(page-title) {
+    animation: none !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 :focus-visible {

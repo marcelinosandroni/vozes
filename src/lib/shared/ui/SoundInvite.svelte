@@ -75,6 +75,30 @@
 {/if}
 
 <style>
+  dialog[open] {
+    animation: panel-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 220ms ease-out;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open],
+    dialog[open]::backdrop {
+      animation: none;
+    }
+  }
+
   dialog {
     border: 1px solid var(--color-line);
     border-radius: 16px;

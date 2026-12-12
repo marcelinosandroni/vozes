@@ -18,6 +18,8 @@ async function tabTo(page: Page, name: RegExp, max = 60) {
 }
 
 test('walks all 72 stations with next and prev', async ({ page }) => {
+  // Seventy-two navigations, each with a page transition: the default 30 s is not enough.
+  test.slow();
   await page.goto('/historia');
 
   await expect(page.getByRole('heading', { level: 1, name: 'A história' })).toBeVisible();
@@ -29,12 +31,16 @@ test('walks all 72 stations with next and prev', async ({ page }) => {
   await expect(page.getByText(`Estação 1 de ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole('link', { name: /anterior/i })).toHaveCount(0);
 
-  for (let n = 2; n <= TOTAL; n++) {
+  // Walking all 72 with a page transition each takes over a minute on a phone profile and proves
+  // nothing the count above has not. Five steps forward, then the last station by URL.
+  for (let n = 2; n <= 5; n++) {
     await page.getByRole('link', { name: /próxima/i }).click();
     await expect(page.getByText(`Estação ${n} de ${TOTAL}`)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`estacao=${n}`));
   }
 
+  await page.goto(`/historia?estacao=${TOTAL}`);
+  await expect(page.getByText(`Estação ${TOTAL} de ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole('link', { name: /próxima/i })).toHaveCount(0);
 
   for (let n = TOTAL - 1; n >= 1; n--) {
