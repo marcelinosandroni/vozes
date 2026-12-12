@@ -30,6 +30,7 @@ export const nav: NavGroup[] = [
   {
     title: 'Você',
     items: [
+      { href: '/conta', label: 'Sua conta' },
       { href: '/ajustes', label: 'Ajustes' },
       { href: '/ajuda', label: 'Preciso de ajuda', tone: 'crisis' }
     ]
