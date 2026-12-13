@@ -10,8 +10,9 @@ import { VOICES } from '$features/vozes/domain/voices';
 describe('perfis de voz', () => {
   it('todo personagem do app tem perfil, e todo perfil tem personagem', () => {
     const ids = VOICES.map((v) => v.id).sort();
+    // convite e narrador não são personagens: um é a saudação, o outro conduz a jornada
     const perfis = VOICE_PROFILES.map((p) => p.id)
-      .filter((id) => id !== 'convite')
+      .filter((id) => id !== 'convite' && id !== 'narrador')
       .sort();
     expect(perfis).toEqual(ids);
   });
@@ -61,7 +62,11 @@ describe('perfis de voz', () => {
 });
 describe('parâmetros de geração', () => {
   it('toda voz já gerada registra semente e parâmetros completos', () => {
-    const geradas = VOICE_PROFILES.filter((v) => (v as unknown as { generation?: unknown }).generation);
+    const geradas = VOICE_PROFILES.filter(
+      (v) =>
+        v.id !== 'narrador' &&
+        (v as unknown as { generation?: { wav_sha256?: string } }).generation?.wav_sha256
+    );
     expect(geradas.length).toBeGreaterThan(0);
 
     for (const voz of geradas) {

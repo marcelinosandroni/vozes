@@ -237,6 +237,29 @@
       "direction": "(homem de meia idade, voz próxima e calorosa, fala devagar como quem oferece algo e não quer incomodar, leve sorriso na voz, sem pressa)",
       "transcript": "Quer ouvir o som imersivo? É um fundo lento, com as vozes por cima. Você pode desligar quando quiser, no canto da tela.",
       "reference": "morpheus_ref-clean.wav"
+    },
+    {
+      "id": "narrador",
+      "name": "Narrador",
+      "gender": "homem",
+      "age": "idade indefinida",
+      "timbre": "grave, calmo, sem pressa",
+      "pace": "frases curtas, respiração tranquila entre elas",
+      "emotion": "testemunha serena; conta o que houve sem drama",
+      "anchor": "voz que conduz as jornadas",
+      "direction": "(homem adulto, voz grave, calma e neutra, fala devagar com pausas curtas entre as frases, respiração tranquila, conta o que aconteceu sem drama, nenhuma empolgação)",
+      "transcript": "Oitenta anos. O rebanho do sogro. Um monte qualquer no deserto.",
+      "reference": "morpheus_ref-clean.wav",
+      "generation": {
+        "seed": 20261299,
+        "cfg_value": 2.4,
+        "inference_timesteps": 12,
+        "min_len": 2,
+        "max_len": 4096,
+        "normalize": false,
+        "denoise": false,
+        "device": "mps"
+      }
     }
   ]
 }
