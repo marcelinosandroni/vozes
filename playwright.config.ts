@@ -42,7 +42,9 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } }
   ],
   webServer: {
-    command: `pnpm run build && pnpm run preview -- --port ${port} --host 127.0.0.1`,
+    // pnpm passes a literal `--` through to vite, which then ignores --port and binds the default,
+    // leaving Playwright waiting on a port nobody is serving. `exec` avoids the extra argument.
+    command: `pnpm run build && pnpm exec vite preview --port ${port} --host 127.0.0.1`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
