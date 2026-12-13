@@ -10,6 +10,7 @@
   import SoundToggle from '$shared/ui/SoundToggle.svelte';
   import SoundInvite from '$shared/ui/SoundInvite.svelte';
   import LocalViewport from '$shared/ui/LocalViewport.svelte';
+  import Spirit from '$shared/ui/Spirit.svelte';
 
   let { children } = $props();
 
@@ -148,6 +149,7 @@
   <main id="main" tabindex="-1">{@render children()}</main>
 
   {#if browser}
+    <Spirit />
     <SoundInvite />
   {/if}
 </div>
