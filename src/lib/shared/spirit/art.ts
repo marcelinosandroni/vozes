@@ -154,93 +154,197 @@ export function drawMeteor(): HTMLCanvasElement {
 }
 
 /**
- * The little angel: wings, a hand pointing to the right, and a smile. It is meant to be read at a
- * glance — a suggestion, not an illustration.
+ * The little angel: wings, a hand pointing to the right, and a smile.
+ *
+ * Drawn with a heavier hand than the light shapes on purpose — gold-on-cream at this size vanishes
+ * into the paper. The robe is near-white with an ink outline, the wings a deeper gold, and there is
+ * a soft shadow behind it so the figure lifts off the page instead of dissolving into it.
  */
 export function drawAngel(): HTMLCanvasElement {
   const canvas = sizeTexture(320);
   const ctx = canvas.getContext('2d')!;
   const c = canvas.width / 2;
   const cy = canvas.height * 0.52;
+  const INK = '#7a5410';
 
-  glow(ctx, c, cy, canvas.width * 0.44, 0.5);
+  // soft shadow disc: what makes the figure readable on parchment
+  const shadow = ctx.createRadialGradient(c, cy, 0, c, cy, canvas.width * 0.46);
+  shadow.addColorStop(0, 'rgba(60, 40, 10, 0.16)');
+  shadow.addColorStop(0.55, 'rgba(60, 40, 10, 0.07)');
+  shadow.addColorStop(1, 'rgba(60, 40, 10, 0)');
+  ctx.fillStyle = shadow;
+  ctx.beginPath();
+  ctx.arc(c, cy, canvas.width * 0.46, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.strokeStyle = GOLD;
-  ctx.fillStyle = GOLD;
-  ctx.lineWidth = 3;
   ctx.lineJoin = 'round';
-  ctx.shadowColor = GOLD_DEEP;
-  ctx.shadowBlur = 10;
+  ctx.lineCap = 'round';
 
-  // wings: two arcs behind the body
+  // wings
   for (const side of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(c + side * 8, cy - 16);
-    ctx.quadraticCurveTo(c + side * 62, cy - 52, c + side * 74, cy + 2);
-    ctx.quadraticCurveTo(c + side * 50, cy - 2, c + side * 12, cy + 14);
+    ctx.quadraticCurveTo(c + side * 64, cy - 54, c + side * 78, cy + 4);
+    ctx.quadraticCurveTo(c + side * 50, cy - 2, c + side * 12, cy + 15);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(232,196,106,0.34)';
+    ctx.fillStyle = 'rgba(214, 168, 60, 0.55)';
     ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
     ctx.stroke();
   }
 
   // robe
-  ctx.fillStyle = 'rgba(255, 246, 224, 0.92)';
   ctx.beginPath();
-  ctx.moveTo(c, cy - 26);
-  ctx.quadraticCurveTo(c + 26, cy - 6, c + 20, cy + 34);
-  ctx.quadraticCurveTo(c, cy + 44, c - 20, cy + 34);
-  ctx.quadraticCurveTo(c - 26, cy - 6, c, cy - 26);
+  ctx.moveTo(c, cy - 27);
+  ctx.quadraticCurveTo(c + 27, cy - 6, c + 21, cy + 35);
+  ctx.quadraticCurveTo(c, cy + 45, c - 21, cy + 35);
+  ctx.quadraticCurveTo(c - 27, cy - 6, c, cy - 27);
   ctx.closePath();
+  ctx.fillStyle = '#fffdf6';
   ctx.fill();
-  ctx.strokeStyle = GOLD_DEEP;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
   // head
   ctx.beginPath();
-  ctx.arc(c, cy - 38, 17, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff3d6';
+  ctx.arc(c, cy - 39, 18, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff8e6';
   ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3.5;
   ctx.stroke();
 
   // smile
   ctx.beginPath();
-  ctx.arc(c, cy - 34, 8, 0.25 * Math.PI, 0.75 * Math.PI);
-  ctx.strokeStyle = '#a8791b';
-  ctx.lineWidth = 2.4;
+  ctx.arc(c, cy - 34, 8.5, 0.22 * Math.PI, 0.78 * Math.PI);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.6;
   ctx.stroke();
-  ctx.lineWidth = 3;
 
-  // eyes
-  ctx.fillStyle = '#8a6115';
+  // eyes, closed-happy or open depending on the mood the action sets; open here
+  ctx.fillStyle = INK;
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(c + side * 6, cy - 42, 2.1, 0, Math.PI * 2);
+    ctx.arc(c + side * 6, cy - 42, 2.3, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // halo
   ctx.beginPath();
-  ctx.ellipse(c, cy - 58, 20, 6, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = GOLD;
-  ctx.lineWidth = 2.5;
+  ctx.ellipse(c, cy - 60, 21, 6.5, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = '#c9a227';
+  ctx.lineWidth = 3;
   ctx.stroke();
 
-  // pointing arm, to the right
+  // pointing arm
   ctx.beginPath();
   ctx.moveTo(c + 16, cy - 8);
-  ctx.quadraticCurveTo(c + 48, cy - 16, c + 66, cy - 26);
-  ctx.strokeStyle = '#fff3d6';
-  ctx.lineWidth = 6;
+  ctx.quadraticCurveTo(c + 48, cy - 17, c + 67, cy - 27);
+  ctx.strokeStyle = '#fff8e6';
+  ctx.lineWidth = 8;
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(c + 68, cy - 27, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff3d6';
-  ctx.fill();
-  ctx.strokeStyle = GOLD_DEEP;
+  ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.shadowBlur = 0;
+  ctx.beginPath();
+  ctx.arc(c + 69, cy - 28, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff8e6';
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  return canvas;
+}
+
+
+/** Um coração pequeno, para as ações fofas. */
+export function drawHeart(size = 128): HTMLCanvasElement {
+  const canvas = sizeTexture(size);
+  const ctx = canvas.getContext('2d')!;
+  const c = canvas.width / 2;
+  const s = canvas.width * 0.3;
+
+  ctx.fillStyle = 'rgba(226, 106, 128, 0.96)';
+  ctx.strokeStyle = 'rgba(255, 245, 245, 0.95)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(c, c + s * 0.75);
+  ctx.bezierCurveTo(c - s * 1.4, c - s * 0.3, c - s * 0.55, c - s * 1.15, c, c - s * 0.35);
+  ctx.bezierCurveTo(c + s * 0.55, c - s * 1.15, c + s * 1.4, c - s * 0.3, c, c + s * 0.75);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  return canvas;
+}
+
+/** Flecha vista de cima, ponta para a direita — o arco aponta para onde ela vai. */
+export function drawArrow(size = 160): HTMLCanvasElement {
+  const canvas = sizeTexture(size);
+  const ctx = canvas.getContext('2d')!;
+  const w = canvas.width;
+  const h = canvas.height;
+  const y = h / 2;
+
+  ctx.strokeStyle = '#8a6115';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.08, y);
+  ctx.lineTo(w * 0.72, y);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#fff8e6';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.08, y);
+  ctx.lineTo(w * 0.72, y);
+  ctx.stroke();
+
+  ctx.fillStyle = '#c9a227';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.94, y);
+  ctx.lineTo(w * 0.7, y - h * 0.1);
+  ctx.lineTo(w * 0.7, y + h * 0.1);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#8a6115';
+  ctx.lineWidth = 4;
+  for (const dy of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, y);
+    ctx.lineTo(w * 0.21, y + dy * h * 0.11);
+    ctx.stroke();
+  }
+
+  return canvas;
+}
+
+/** Feixe suave, para a abdução. Desenhado na vertical. */
+export function drawBeam(size = 256): HTMLCanvasElement {
+  const canvas = sizeTexture(size);
+  const ctx = canvas.getContext('2d')!;
+  const w = canvas.width;
+  const h = canvas.height;
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  gradient.addColorStop(0, 'rgba(255, 252, 240, 0.9)');
+  gradient.addColorStop(0.45, 'rgba(255, 240, 200, 0.4)');
+  gradient.addColorStop(1, 'rgba(255, 236, 190, 0)');
+  ctx.fillStyle = gradient;
+
+  ctx.beginPath();
+  ctx.moveTo(w * 0.36, 0);
+  ctx.lineTo(w * 0.64, 0);
+  ctx.lineTo(w * 0.86, h);
+  ctx.lineTo(w * 0.14, h);
+  ctx.closePath();
+  ctx.fill();
+
   return canvas;
 }

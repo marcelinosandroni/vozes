@@ -4,7 +4,10 @@ import {
   createSpirit,
   easeInOutCubic,
   lerpPoint,
+  ACTION_MS,
+  ACTIONS,
   gutterZones,
+  headingOf,
   pointInZones,
   randomPoint,
   seeded
@@ -153,6 +156,63 @@ describe('gutterZones', () => {
       const p = pointInZones(random, zones);
       const inside = p.x > 0.34 && p.x < 0.66 && p.y > 0.12 && p.y < 0.88;
       expect(inside).toBe(false);
+    }
+  });
+});
+describe('headingOf', () => {
+  it('points to where the spirit is going, correcting for the wide screen', () => {
+    const state = { from: { x: 0.1, y: 0.5 }, to: { x: 0.9, y: 0.5 } } as never;
+    // voando para a direita: 0 radiano (a textura do cometa aponta para +x)
+    expect(headingOf(state, 1)).toBeCloseTo(0, 6);
+
+    const down = { from: { x: 0.5, y: 0.8 }, to: { x: 0.5, y: 0.2 } } as never;
+    expect(headingOf(down, 1.6)).toBeCloseTo(-Math.PI / 2, 6);
+
+    const up = { from: { x: 0.5, y: 0.2 }, to: { x: 0.5, y: 0.8 } } as never;
+    expect(headingOf(up, 1.6)).toBeCloseTo(Math.PI / 2, 6);
+  });
+
+  it('does not divide by zero when the spirit stands still', () => {
+    const still = { from: { x: 0.5, y: 0.5 }, to: { x: 0.5, y: 0.5 } } as never;
+    expect(headingOf(still, 1.6)).toBe(0);
+  });
+});
+
+describe('ações do anjinho', () => {
+  it('toda ação tem duração e é uma das dez previstas', () => {
+    expect(ACTIONS).toHaveLength(10);
+    for (const action of ACTIONS) {
+      expect(ACTION_MS[action]).toBeGreaterThan(2000);
+      expect(ACTION_MS[action]).toBeLessThan(6000);
+    }
+  });
+
+  it('quando vira anjo, sempre escolhe uma ação', () => {
+    let sawActions = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const spirit = createSpirit(seeded(seed), {
+        restMs: [10, 10],
+        travelMs: [10, 10],
+        pointChance: 1,
+        angelChance: 0
+      });
+      for (let t = 0; t < 1200; t += 16) {
+        const state = spirit.step(16);
+        if (state.shape === 'angel') {
+          expect(state.action).not.toBeNull();
+          sawActions.add(state.action as string);
+        }
+      }
+    }
+    // e sorteia: com 30 sementes não pode sair sempre a mesma
+    expect(sawActions.size).toBeGreaterThan(2);
+  });
+
+  it('a estrela e o cometa não têm ação pendurada', () => {
+    const spirit = createSpirit(seeded(2), { restMs: [0, 0], travelMs: [2000, 2000], pointChance: 0, angelChance: 0 });
+    for (let t = 0; t < 400; t += 16) {
+      const state = spirit.step(16);
+      if (state.shape !== 'angel') expect(state.action).toBeNull();
     }
   });
 });

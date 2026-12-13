@@ -8,6 +8,35 @@
 
 export type Shape = 'star' | 'comet' | 'meteor' | 'angel';
 
+/** What the angel does while it stands there. Chosen at random, kept short, never interrupts. */
+export const ACTIONS = [
+  'point',
+  'shoot',
+  'hearts',
+  'fade',
+  'teleport',
+  'abduct',
+  'wave',
+  'bounce',
+  'sleep',
+  'blink'
+] as const;
+
+export type Action = (typeof ACTIONS)[number];
+
+export const ACTION_MS: Record<Action, number> = {
+  point: 4200,
+  shoot: 3600,
+  hearts: 3800,
+  fade: 4200,
+  teleport: 3200,
+  abduct: 4400,
+  wave: 3200,
+  bounce: 3000,
+  sleep: 5200,
+  blink: 2600
+};
+
 export type Point = { x: number; y: number };
 
 export type Phase = 'rest' | 'travel';
@@ -25,6 +54,8 @@ export type SpiritState = {
   duration: number;
   /** True while the spirit has stopped to point something out. */
   pointing: boolean;
+  /** What the angel is doing during this rest, when the shape is an angel. */
+  action: Action | null;
 };
 
 export type Config = {
@@ -146,7 +177,8 @@ export function createSpirit(
     to: pickPoint(),
     progress: 0,
     duration: 0,
-    pointing: false
+    pointing: false,
+    action: null
   };
 
   let elapsed = 0;
@@ -163,19 +195,23 @@ export function createSpirit(
       progress: 0,
       // comet and meteor are the travelling shapes; the star is for standing still
       shape: random() < 0.5 ? 'comet' : 'meteor',
-      pointing: false
+      pointing: false,
+      action: null
     };
   }
 
   function startRest() {
     const pointing = random() < config.pointChance;
     const angel = pointing || random() < config.angelChance;
+    const action = angel ? pick(ACTIONS, random) : null;
+
     state = {
       ...state,
       phase: 'rest',
       shape: angel ? 'angel' : 'star',
-      remaining: pointing ? 4200 : between(config.restMs, random),
+      remaining: action ? ACTION_MS[action] : between(config.restMs, random),
       pointing,
+      action,
       progress: 0,
       duration: 0
     };
@@ -201,6 +237,17 @@ export function createSpirit(
       return state;
     }
   };
+}
+
+/**
+ * Direction of travel in radians, with the x axis corrected by the viewport aspect ratio so a
+ * diagonal really looks diagonal. The comet's head must lead and the tail must trail.
+ */
+export function headingOf(state: SpiritState, aspect: number): number {
+  const dx = (state.to.x - state.from.x) * aspect;
+  const dy = state.to.y - state.from.y;
+  if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return 0;
+  return Math.atan2(dy, dx);
 }
 
 export function positionOf(state: SpiritState, random: () => number = Math.random): Point {
