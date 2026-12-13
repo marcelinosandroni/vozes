@@ -5,7 +5,18 @@ import { expect, test } from '@playwright/test';
  * em vez de esperar o sorteio. O teste checa que a ação é a pedida, que o estado aparece no DOM e
  * que nada estoura erro de console.
  */
-const ACOES = ['point', 'shoot', 'hearts', 'fade', 'teleport', 'abduct', 'wave', 'bounce', 'sleep', 'blink'];
+const ACOES = [
+  'point',
+  'shoot',
+  'hearts',
+  'fade',
+  'teleport',
+  'abduct',
+  'wave',
+  'bounce',
+  'sleep',
+  'blink'
+];
 
 for (const acao of ACOES) {
   test(`ação ${acao}: roda sem erro e se identifica`, async ({ page }) => {
@@ -15,7 +26,9 @@ for (const acao of ACOES) {
     await page.goto(`/?espirito=${acao}`);
     const spirit = page.locator('[data-testid=spirit]');
 
-    await expect(spirit).toHaveAttribute('data-spirit-state', new RegExp(`angel:${acao}`), { timeout: 8000 });
+    await expect(spirit).toHaveAttribute('data-spirit-state', new RegExp(`angel:${acao}`), {
+      timeout: 8000
+    });
     await expect(page.locator('[data-testid=spirit] canvas')).toBeVisible();
 
     expect(errors).toEqual([]);
@@ -40,7 +53,9 @@ test('o cometa voa com a cabeça na frente', async ({ page }) => {
     await page.waitForTimeout(180);
   }
 
-  const viagens = amostras.filter((a) => a.state.startsWith('comet') || a.state.startsWith('meteor'));
+  const viagens = amostras.filter(
+    (a) => a.state.startsWith('comet') || a.state.startsWith('meteor')
+  );
   expect(viagens.length).toBeGreaterThan(0);
 
   // entre duas amostras em viagem, o deslocamento tem de concordar com o rumo (senão é cauda na frente)

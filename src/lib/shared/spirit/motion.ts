@@ -95,7 +95,7 @@ export function lerpPoint(from: Point, to: Point, t: number): Point {
   return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
 }
 
-const pick = <T,>(values: readonly T[], random: () => number): T =>
+const pick = <T>(values: readonly T[], random: () => number): T =>
   values[Math.floor(random() * values.length) % values.length];
 
 const between = ([min, max]: [number, number], random: () => number) =>
@@ -125,13 +125,15 @@ export function gutterZones(content: Zone, edge = 0.035, pad = 0.045): Zone[] {
   const right = 1 - content.x1 - pad;
 
   if (left > edge + 0.03) zones.push({ x0: edge, y0: edge, x1: content.x0 - pad, y1: 1 - edge });
-  if (right > edge + 0.03) zones.push({ x0: content.x1 + pad, y0: edge, x1: 1 - edge, y1: 1 - edge });
+  if (right > edge + 0.03)
+    zones.push({ x0: content.x1 + pad, y0: edge, x1: 1 - edge, y1: 1 - edge });
 
   const top = content.y0 - pad;
   if (top > edge + 0.03) zones.push({ x0: edge, y0: edge, x1: 1 - edge, y1: content.y0 - pad });
 
   const bottom = 1 - content.y1 - pad;
-  if (bottom > edge + 0.03) zones.push({ x0: edge, y0: content.y1 + pad, x1: 1 - edge, y1: 1 - edge });
+  if (bottom > edge + 0.03)
+    zones.push({ x0: edge, y0: content.y1 + pad, x1: 1 - edge, y1: 1 - edge });
 
   if (zones.length) return zones;
 

@@ -260,7 +260,6 @@ export function drawAngel(): HTMLCanvasElement {
   return canvas;
 }
 
-
 /** Um coração pequeno, para as ações fofas. */
 export function drawHeart(size = 128): HTMLCanvasElement {
   const canvas = sizeTexture(size);

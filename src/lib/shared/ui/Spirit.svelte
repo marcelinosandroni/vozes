@@ -88,7 +88,11 @@
         star: lit(drawStar()),
         comet: lit(drawComet()),
         meteor: lit(drawMeteor()),
-        angel: new THREE.SpriteMaterial({ map: texture(drawAngel()), transparent: true, depthWrite: false })
+        angel: new THREE.SpriteMaterial({
+          map: texture(drawAngel()),
+          transparent: true,
+          depthWrite: false
+        })
       };
 
       const sprites = Object.fromEntries(
@@ -347,7 +351,8 @@
 
         // Rumo em graus, para o teste provar que a cabeça do cometa acompanha o movimento.
         const headingDeg = Math.round((active.material.rotation * 180) / Math.PI);
-        if (host!.dataset.spiritHeading !== String(headingDeg)) host!.dataset.spiritHeading = String(headingDeg);
+        if (host!.dataset.spiritHeading !== String(headingDeg))
+          host!.dataset.spiritHeading = String(headingDeg);
 
         const described = `${shape}:${current ?? '-'}`;
         if (host!.dataset.spiritState !== described) host!.dataset.spiritState = described;

@@ -7,7 +7,9 @@ import { expect, test } from '@playwright/test';
 test.describe('narrow window', () => {
   test.use({ viewport: { width: 626, height: 760 } });
 
-  test('the nav becomes a menu, and it opens without pushing the page sideways', async ({ page }) => {
+  test('the nav becomes a menu, and it opens without pushing the page sideways', async ({
+    page
+  }) => {
     await page.goto('/');
 
     const strip = page.locator('.rail-nav');

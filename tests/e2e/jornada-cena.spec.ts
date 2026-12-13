@@ -12,9 +12,7 @@ test('a cena publica o que desenhou, e o grão não apaga a areia', async ({ pag
   const cena = page.getByTestId('jornada-cena');
   await expect(cena.locator('canvas')).toBeVisible();
 
-  await expect
-    .poll(async () => cena.getAttribute('data-grain-luma'))
-    .not.toBeNull();
+  await expect.poll(async () => cena.getAttribute('data-grain-luma')).not.toBeNull();
 
   const luma = Number(await cena.getAttribute('data-grain-luma'));
   expect(luma, 'grão escuro apaga as dunas: mapa precisa ser claro').toBeGreaterThan(200);

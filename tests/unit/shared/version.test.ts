@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { formatBuild, formatBuiltAt, formatVersion } from '$shared/version';
 
-const info = { base: '0.4.0', commits: 137, sha: 'abc1234deadbeef', builtAt: '2026-12-13T01:34:00.000Z' };
+const info = {
+  base: '0.4.0',
+  commits: 137,
+  sha: 'abc1234deadbeef',
+  builtAt: '2026-12-13T01:34:00.000Z'
+};
 
 describe('formatVersion', () => {
   it('takes major and minor from the package and the patch from the commit count', () => {

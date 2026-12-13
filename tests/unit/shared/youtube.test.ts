@@ -10,9 +10,7 @@ describe('shuffleIds', () => {
   });
 
   it('não começa sempre na mesma música', () => {
-    const primeiras = new Set(
-      Array.from({ length: 40 }, (_, i) => shuffleIds(seeded(i))[0])
-    );
+    const primeiras = new Set(Array.from({ length: 40 }, (_, i) => shuffleIds(seeded(i))[0]));
     expect(primeiras.size).toBeGreaterThan(3);
   });
 

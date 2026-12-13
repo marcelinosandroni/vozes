@@ -11,8 +11,7 @@
   let size = $state('');
 
   const isLocal = $derived(
-    browser &&
-      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/.test(location.hostname)
+    browser && /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/.test(location.hostname)
   );
 
   $effect(() => {
@@ -29,7 +28,11 @@
 </script>
 
 {#if isLocal && size}
-  <span class="local-size" data-testid="local-viewport" title="Resolução da janela — só aparece em localhost">
+  <span
+    class="local-size"
+    data-testid="local-viewport"
+    title="Resolução da janela — só aparece em localhost"
+  >
     <span aria-hidden="true">▭</span>
     <span class="value">{size}</span>
   </span>

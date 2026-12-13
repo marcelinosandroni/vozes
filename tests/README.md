@@ -12,7 +12,7 @@ Use `tests/e2e/support/clip.ts`:
 
 ```ts
 await expectClipServed(request, '/vozes/j-01-arbusto-a.mp3'); // 200 ou 206 + content-type audio
-await expectClipPlaying(page, '/vozes/j-01-arbusto-a.mp3');   // data-clip="playing <path>"
+await expectClipPlaying(page, '/vozes/j-01-arbusto-a.mp3'); // data-clip="playing <path>"
 ```
 
 O player registra em `document.documentElement.dataset.clip` o que fez: `playing`, `ended`,

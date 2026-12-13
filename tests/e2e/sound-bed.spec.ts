@@ -20,16 +20,19 @@ test('o fundo só entra depois do aceite, e alguém assume', async ({ page }) =>
 
   const player = page.locator('#vozes-youtube-bed iframe');
   await expect
-    .poll(async () => {
-      const mounted = await player.count();
-      if (mounted) {
-        const src = await player.first().getAttribute('src');
-        return src?.includes('youtube.com/embed') ? 'youtube' : 'erro';
-      }
-      return (await page.evaluate(() => document.documentElement.dataset.audio)) === 'running'
-        ? 'synth'
-        : 'esperando';
-    }, { timeout: 15000 })
+    .poll(
+      async () => {
+        const mounted = await player.count();
+        if (mounted) {
+          const src = await player.first().getAttribute('src');
+          return src?.includes('youtube.com/embed') ? 'youtube' : 'erro';
+        }
+        return (await page.evaluate(() => document.documentElement.dataset.audio)) === 'running'
+          ? 'synth'
+          : 'esperando';
+      },
+      { timeout: 15000 }
+    )
     .toMatch(/youtube|synth/);
 });
 
@@ -45,7 +48,13 @@ test('o player fica invisível: som sem vídeo na tela', async ({ page }) => {
   const estilo = await alvo.evaluate((el) => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    return { opacity: s.opacity, width: r.width, height: r.height, pointerEvents: s.pointerEvents, aria: el.getAttribute('aria-hidden') };
+    return {
+      opacity: s.opacity,
+      width: r.width,
+      height: r.height,
+      pointerEvents: s.pointerEvents,
+      aria: el.getAttribute('aria-hidden')
+    };
   });
 
   // Playwright chama de "visível" qualquer coisa com área, mesmo opacity 0 — por isso as

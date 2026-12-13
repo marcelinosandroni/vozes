@@ -17,7 +17,9 @@
 
   const beatAtual = $derived(stage.beats[Math.min(estado.index, stage.beats.length - 1)]);
   const acabou = $derived(estado.finished);
-  const progresso = $derived(Math.round((Math.min(estado.index, stage.beats.length) / stage.beats.length) * 100));
+  const progresso = $derived(
+    Math.round((Math.min(estado.index, stage.beats.length) / stage.beats.length) * 100)
+  );
 
   /** Duração real de cada beat vem da gravação, não de uma estimativa. */
   const duracaoTotal = stage.beats.reduce((total, beat) => total + beat.seconds, 0);
@@ -88,7 +90,13 @@
 
   <div class="controles">
     {#if acabou}
-      <button type="button" class="primario" onclick={() => { estado = player.restart(); }}>
+      <button
+        type="button"
+        class="primario"
+        onclick={() => {
+          estado = player.restart();
+        }}
+      >
         Ver de novo
       </button>
     {:else if estado.playing}
@@ -108,7 +116,9 @@
 
   <section class="plano" aria-labelledby="plano-title">
     <h2 id="plano-title">O recorte inteiro, para não perder</h2>
-    <p class="plano-lede">Catorze etapas. Só a primeira está pronta; o resto existe como roteiro.</p>
+    <p class="plano-lede">
+      Catorze etapas. Só a primeira está pronta; o resto existe como roteiro.
+    </p>
     <ol>
       {#each STAGE_PLAN as etapa, indice (etapa.id)}
         <li class:pronta={etapa.id === stage.id}>

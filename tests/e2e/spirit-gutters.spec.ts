@@ -30,15 +30,24 @@ test('a estrela fica nas margens, nunca sobre a coluna de leitura', async ({ pag
   // O que importa é não cobrir as letras: medimos os blocos de texto, não a caixa do main (que
   // inclui o preenchimento e chega até a borda).
   const texto = await page.evaluate(() => {
-    const alvos = document.querySelectorAll('main h1, main h2, main h3, main p, main li, main blockquote');
+    const alvos = document.querySelectorAll(
+      'main h1, main h2, main h3, main p, main li, main blockquote'
+    );
     return [...alvos]
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 30 && r.height > 8)
-      .map((r) => ({ x0: r.left / innerWidth, x1: r.right / innerWidth, y0: r.top / innerHeight, y1: r.bottom / innerHeight }));
+      .map((r) => ({
+        x0: r.left / innerWidth,
+        x1: r.right / innerWidth,
+        y0: r.top / innerHeight,
+        y1: r.bottom / innerHeight
+      }));
   });
 
   const inside = samples.filter((p) =>
-    texto.some((t) => p.x > t.x0 - 0.01 && p.x < t.x1 + 0.01 && p.y > t.y0 - 0.01 && p.y < t.y1 + 0.01)
+    texto.some(
+      (t) => p.x > t.x0 - 0.01 && p.x < t.x1 + 0.01 && p.y > t.y0 - 0.01 && p.y < t.y1 + 0.01
+    )
   );
 
   expect(inside, `parou sobre o texto em: ${JSON.stringify(inside.slice(0, 3))}`).toHaveLength(0);

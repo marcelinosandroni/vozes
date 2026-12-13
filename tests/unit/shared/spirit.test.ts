@@ -63,7 +63,11 @@ describe('lerpPoint', () => {
 
 describe('createSpirit', () => {
   const run = (ms: number, random = seeded(3)) => {
-    const spirit = createSpirit(random, { ...DEFAULT_CONFIG, restMs: [400, 400], travelMs: [300, 300] });
+    const spirit = createSpirit(random, {
+      ...DEFAULT_CONFIG,
+      restMs: [400, 400],
+      travelMs: [300, 300]
+    });
     let state = spirit.state;
     for (let t = 0; t < ms; t += 16) state = spirit.step(16);
     return state;
@@ -85,7 +89,11 @@ describe('createSpirit', () => {
   });
 
   it('travels with a comet or a meteor, never as the standing star', () => {
-    const spirit = createSpirit(seeded(11), { ...DEFAULT_CONFIG, restMs: [0, 0], travelMs: [1000, 1000] });
+    const spirit = createSpirit(seeded(11), {
+      ...DEFAULT_CONFIG,
+      restMs: [0, 0],
+      travelMs: [1000, 1000]
+    });
     for (let t = 0; t < 500; t += 16) spirit.step(16);
     if (spirit.state.phase === 'travel') {
       expect(['comet', 'meteor']).toContain(spirit.state.shape);
@@ -93,7 +101,11 @@ describe('createSpirit', () => {
   });
 
   it('reaches the target and rests there', () => {
-    const spirit = createSpirit(seeded(5), { ...DEFAULT_CONFIG, restMs: [100, 100], travelMs: [200, 200] });
+    const spirit = createSpirit(seeded(5), {
+      ...DEFAULT_CONFIG,
+      restMs: [100, 100],
+      travelMs: [200, 200]
+    });
     let travelled = false;
     for (let t = 0; t < 4000; t += 16) {
       const before = spirit.state.phase;
@@ -209,7 +221,12 @@ describe('ações do anjinho', () => {
   });
 
   it('a estrela e o cometa não têm ação pendurada', () => {
-    const spirit = createSpirit(seeded(2), { restMs: [0, 0], travelMs: [2000, 2000], pointChance: 0, angelChance: 0 });
+    const spirit = createSpirit(seeded(2), {
+      restMs: [0, 0],
+      travelMs: [2000, 2000],
+      pointChance: 0,
+      angelChance: 0
+    });
     for (let t = 0; t < 400; t += 16) {
       const state = spirit.step(16);
       if (state.shape !== 'angel') expect(state.action).toBeNull();

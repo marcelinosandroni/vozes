@@ -26,5 +26,8 @@ test('as nove falas do Moisés existem e tocam', async ({ page, request }) => {
 
   await botoes.nth(2).click();
   await expect.poll(() => pedidos).toContain('/vozes/moises-03.mp3');
-  await expect(page.locator('html')).toHaveAttribute('data-clip', /playing \/vozes\/moises-03\.mp3/);
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-clip',
+    /playing \/vozes\/moises-03\.mp3/
+  );
 });

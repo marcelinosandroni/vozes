@@ -17,7 +17,11 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
 function git(command, fallback) {
   try {
-    return execSync(command, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || fallback;
+    return (
+      execSync(command, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim() || fallback
+    );
   } catch {
     return fallback;
   }

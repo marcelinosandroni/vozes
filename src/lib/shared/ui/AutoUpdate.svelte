@@ -61,7 +61,9 @@
 </script>
 
 {#if pending}
-  <p class="notice" role="status" data-testid="update-notice">nova versão disponível — atualizo assim que você sair do campo</p>
+  <p class="notice" role="status" data-testid="update-notice">
+    nova versão disponível — atualizo assim que você sair do campo
+  </p>
 {/if}
 
 <style>

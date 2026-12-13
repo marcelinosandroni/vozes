@@ -13,9 +13,10 @@
 
 <main class="stage">
   <h1>revisão do espírito</h1>
-  <p class="hint">revise as ações: <code>?espirito=shoot</code>, <code>?espirito=hearts</code>, …</p>
+  <p class="hint">
+    revise as ações: <code>?espirito=shoot</code>, <code>?espirito=hearts</code>, …
+  </p>
 </main>
-
 
 <style>
   /* página de revisão: sem rail nem nada, só o espírito sobre o papel */

@@ -24,7 +24,11 @@
       const THREE = await import('three');
       if (disposed || !host) return;
 
-      const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' });
+      const renderer = new THREE.WebGLRenderer({
+        alpha: false,
+        antialias: true,
+        powerPreference: 'low-power'
+      });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.domElement.setAttribute('aria-hidden', 'true');
       host.appendChild(renderer.domElement);
@@ -33,7 +37,11 @@
       const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
       camera.position.z = 3;
 
-      const canvasTexture = (paint: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, w = 512, h = 512) => {
+      const canvasTexture = (
+        paint: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+        w = 512,
+        h = 512
+      ) => {
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
@@ -56,7 +64,14 @@
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, w, h);
 
-            const sun = ctx.createRadialGradient(w * 0.74, h * 0.42, 0, w * 0.74, h * 0.42, w * 0.34);
+            const sun = ctx.createRadialGradient(
+              w * 0.74,
+              h * 0.42,
+              0,
+              w * 0.74,
+              h * 0.42,
+              w * 0.34
+            );
             sun.addColorStop(0, 'rgba(255, 250, 232, 0.95)');
             sun.addColorStop(0.25, 'rgba(255, 234, 186, 0.55)');
             sun.addColorStop(1, 'rgba(255, 224, 160, 0)');
@@ -74,35 +89,45 @@
         shape.moveTo(-largura / 2, -1.4);
         for (let i = 0; i <= 80; i++) {
           const x = -largura / 2 + (largura * i) / 80;
-          const y = yBase + Math.sin(i * 0.22 + seed) * amplitude + Math.sin(i * 0.07 + seed * 2) * amplitude * 1.6;
+          const y =
+            yBase +
+            Math.sin(i * 0.22 + seed) * amplitude +
+            Math.sin(i * 0.07 + seed * 2) * amplitude * 1.6;
           shape.lineTo(x, y);
         }
         shape.lineTo(largura / 2, -1.4);
         shape.closePath();
-        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: colour }));
+        const mesh = new THREE.Mesh(
+          new THREE.ShapeGeometry(shape),
+          new THREE.MeshBasicMaterial({ color: colour })
+        );
         sceneRoot.add(mesh);
         return mesh;
       }
 
       // grão de areia: ruído fino sobre as dunas, senão elas são ondas de gráfico
-      const grao = canvasTexture((ctx, w, h) => {
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, w, h);
-        for (let i = 0; i < 18000; i++) {
-          const escuro = Math.random() > 0.5;
-          const alfa = 0.05 + Math.random() * 0.14;
-          ctx.fillStyle = escuro ? `rgba(92, 62, 26, ${alfa})` : `rgba(255, 246, 226, ${alfa})`;
-          ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.5, 1);
-        }
-        // cristas: linhas finas acompanhando a duna, na diagonal
-        for (let y = 0; y < h; y += 7) {
-          ctx.strokeStyle = `rgba(120, 84, 40, ${0.04 + Math.random() * 0.05})`;
-          ctx.beginPath();
-          ctx.moveTo(0, y + Math.random() * 3);
-          ctx.lineTo(w, y - 4 + Math.random() * 8);
-          ctx.stroke();
-        }
-      }, 512, 512);
+      const grao = canvasTexture(
+        (ctx, w, h) => {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+          for (let i = 0; i < 18000; i++) {
+            const escuro = Math.random() > 0.5;
+            const alfa = 0.05 + Math.random() * 0.14;
+            ctx.fillStyle = escuro ? `rgba(92, 62, 26, ${alfa})` : `rgba(255, 246, 226, ${alfa})`;
+            ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.5, 1);
+          }
+          // cristas: linhas finas acompanhando a duna, na diagonal
+          for (let y = 0; y < h; y += 7) {
+            ctx.strokeStyle = `rgba(120, 84, 40, ${0.04 + Math.random() * 0.05})`;
+            ctx.beginPath();
+            ctx.moveTo(0, y + Math.random() * 3);
+            ctx.lineTo(w, y - 4 + Math.random() * 8);
+            ctx.stroke();
+          }
+        },
+        512,
+        512
+      );
       grao.wrapS = grao.wrapT = THREE.RepeatWrapping;
       grao.repeat.set(6, 3);
 
@@ -120,14 +145,18 @@
       // a luz da sarça cai na areia em volta, senão o fogo não ilumina nada
       const halo = new THREE.Sprite(
         new THREE.SpriteMaterial({
-          map: canvasTexture((ctx, w, h) => {
-            const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-            grad.addColorStop(0, 'rgba(255, 214, 138, 0.5)');
-            grad.addColorStop(0.45, 'rgba(240, 168, 74, 0.16)');
-            grad.addColorStop(1, 'rgba(240, 168, 74, 0)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-          }, 256, 256),
+          map: canvasTexture(
+            (ctx, w, h) => {
+              const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+              grad.addColorStop(0, 'rgba(255, 214, 138, 0.5)');
+              grad.addColorStop(0.45, 'rgba(240, 168, 74, 0.16)');
+              grad.addColorStop(1, 'rgba(240, 168, 74, 0)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, w, h);
+            },
+            256,
+            256
+          ),
           transparent: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending
@@ -168,41 +197,53 @@
       bush.add(silhueta);
 
       // chamas: sprites aditivos, cada um com seu ritmo
-      const chamaTextura = canvasTexture((ctx, w, h) => {
-        const grad = ctx.createRadialGradient(w / 2, h * 0.62, 0, w / 2, h * 0.62, w * 0.5);
-        grad.addColorStop(0, 'rgba(255, 255, 245, 1)');
-        grad.addColorStop(0.3, 'rgba(255, 226, 150, 0.85)');
-        grad.addColorStop(0.65, 'rgba(240, 160, 60, 0.35)');
-        grad.addColorStop(1, 'rgba(220, 120, 40, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-      }, 128, 128);
+      const chamaTextura = canvasTexture(
+        (ctx, w, h) => {
+          const grad = ctx.createRadialGradient(w / 2, h * 0.62, 0, w / 2, h * 0.62, w * 0.5);
+          grad.addColorStop(0, 'rgba(255, 255, 245, 1)');
+          grad.addColorStop(0.3, 'rgba(255, 226, 150, 0.85)');
+          grad.addColorStop(0.65, 'rgba(240, 160, 60, 0.35)');
+          grad.addColorStop(1, 'rgba(220, 120, 40, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        },
+        128,
+        128
+      );
 
       // fogo de verdade é irregular: núcleo branco, corpo âmbar, pontas alaranjadas, cada língua com
       // seu próprio ritmo e tamanho — nada de bolinhas iguais enfileiradas
-      const nucleo = canvasTexture((ctx, w, h) => {
-        const grad = ctx.createRadialGradient(w / 2, h * 0.72, 0, w / 2, h * 0.72, w * 0.34);
-        grad.addColorStop(0, 'rgba(255, 253, 240, 1)');
-        grad.addColorStop(0.5, 'rgba(255, 236, 176, 0.7)');
-        grad.addColorStop(1, 'rgba(255, 214, 130, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-      }, 128, 128);
+      const nucleo = canvasTexture(
+        (ctx, w, h) => {
+          const grad = ctx.createRadialGradient(w / 2, h * 0.72, 0, w / 2, h * 0.72, w * 0.34);
+          grad.addColorStop(0, 'rgba(255, 253, 240, 1)');
+          grad.addColorStop(0.5, 'rgba(255, 236, 176, 0.7)');
+          grad.addColorStop(1, 'rgba(255, 214, 130, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        },
+        128,
+        128
+      );
 
-      const lingua = canvasTexture((ctx, w, h) => {
-        // uma língua de fogo: gota estreita em cima, larga embaixo, borda esgarçada
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, 'rgba(255, 200, 110, 0)');
-        grad.addColorStop(0.35, 'rgba(255, 176, 76, 0.85)');
-        grad.addColorStop(0.75, 'rgba(240, 132, 40, 0.9)');
-        grad.addColorStop(1, 'rgba(196, 84, 22, 0.2)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(w / 2, 0);
-        ctx.bezierCurveTo(w * 0.9, h * 0.3, w * 0.82, h * 0.78, w / 2, h);
-        ctx.bezierCurveTo(w * 0.18, h * 0.78, w * 0.1, h * 0.3, w / 2, 0);
-        ctx.fill();
-      }, 96, 192);
+      const lingua = canvasTexture(
+        (ctx, w, h) => {
+          // uma língua de fogo: gota estreita em cima, larga embaixo, borda esgarçada
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, 'rgba(255, 200, 110, 0)');
+          grad.addColorStop(0.35, 'rgba(255, 176, 76, 0.85)');
+          grad.addColorStop(0.75, 'rgba(240, 132, 40, 0.9)');
+          grad.addColorStop(1, 'rgba(196, 84, 22, 0.2)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 0);
+          ctx.bezierCurveTo(w * 0.9, h * 0.3, w * 0.82, h * 0.78, w / 2, h);
+          ctx.bezierCurveTo(w * 0.18, h * 0.78, w * 0.1, h * 0.3, w / 2, 0);
+          ctx.fill();
+        },
+        96,
+        192
+      );
 
       const fogo: {
         sprite: InstanceType<typeof THREE.Sprite>;
@@ -265,7 +306,8 @@
         const ctx = imagem.getContext('2d')!;
         const dados = ctx.getImageData(0, 0, imagem.width, imagem.height).data;
         let soma = 0;
-        for (let i = 0; i < dados.length; i += 4) soma += (dados[i] + dados[i + 1] + dados[i + 2]) / 3;
+        for (let i = 0; i < dados.length; i += 4)
+          soma += (dados[i] + dados[i + 1] + dados[i + 2]) / 3;
         return soma / (dados.length / 4);
       }
 
@@ -276,14 +318,18 @@
       const sombra = new THREE.Mesh(
         new THREE.PlaneGeometry(0.62, 0.12),
         new THREE.MeshBasicMaterial({
-          map: canvasTexture((ctx, w, h) => {
-            const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-            grad.addColorStop(0, 'rgba(44, 26, 8, 0.72)');
-            grad.addColorStop(0.55, 'rgba(44, 26, 8, 0.32)');
-            grad.addColorStop(1, 'rgba(44, 26, 8, 0)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-          }, 256, 64),
+          map: canvasTexture(
+            (ctx, w, h) => {
+              const grad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+              grad.addColorStop(0, 'rgba(44, 26, 8, 0.72)');
+              grad.addColorStop(0.55, 'rgba(44, 26, 8, 0.32)');
+              grad.addColorStop(1, 'rgba(44, 26, 8, 0)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, w, h);
+            },
+            256,
+            64
+          ),
           transparent: true,
           depthWrite: false
         })
@@ -293,16 +339,20 @@
       sceneRoot.add(sombra);
 
       // o sol puxa o olho para a direita; dois pássaros e uma pedra seguram o lado esquerdo
-      const passaro = canvasTexture((ctx, w, h) => {
-        ctx.strokeStyle = 'rgba(94, 66, 34, 0.55)';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(w * 0.12, h * 0.62);
-        ctx.quadraticCurveTo(w * 0.3, h * 0.32, w * 0.5, h * 0.6);
-        ctx.quadraticCurveTo(w * 0.7, h * 0.32, w * 0.88, h * 0.62);
-        ctx.stroke();
-      }, 128, 64);
+      const passaro = canvasTexture(
+        (ctx, w, h) => {
+          ctx.strokeStyle = 'rgba(94, 66, 34, 0.55)';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.12, h * 0.62);
+          ctx.quadraticCurveTo(w * 0.3, h * 0.32, w * 0.5, h * 0.6);
+          ctx.quadraticCurveTo(w * 0.7, h * 0.32, w * 0.88, h * 0.62);
+          ctx.stroke();
+        },
+        128,
+        64
+      );
 
       const aves = new THREE.Group();
       for (const [x, y, escala] of [
@@ -321,16 +371,20 @@
       const pedra = new THREE.Mesh(
         new THREE.PlaneGeometry(0.34, 0.16),
         new THREE.MeshBasicMaterial({
-          map: canvasTexture((ctx, w, h) => {
-            ctx.fillStyle = '#7d5a33';
-            ctx.beginPath();
-            ctx.ellipse(w * 0.5, h * 0.62, w * 0.34, h * 0.3, -0.08, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = 'rgba(255, 224, 178, 0.35)';
-            ctx.beginPath();
-            ctx.ellipse(w * 0.44, h * 0.5, w * 0.16, h * 0.1, -0.3, 0, Math.PI * 2);
-            ctx.fill();
-          }, 128, 64),
+          map: canvasTexture(
+            (ctx, w, h) => {
+              ctx.fillStyle = '#7d5a33';
+              ctx.beginPath();
+              ctx.ellipse(w * 0.5, h * 0.62, w * 0.34, h * 0.3, -0.08, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = 'rgba(255, 224, 178, 0.35)';
+              ctx.beginPath();
+              ctx.ellipse(w * 0.44, h * 0.5, w * 0.16, h * 0.1, -0.3, 0, Math.PI * 2);
+              ctx.fill();
+            },
+            128,
+            64
+          ),
           transparent: true
         })
       );
@@ -400,11 +454,14 @@
             item.sprite.scale.set(altura * item.estreiteza * (1 + tremor * 0.1), altura, 1);
             item.sprite.material.opacity = 0.7 + tremor * 0.25;
             item.sprite.material.rotation = Math.sin(t * item.ritmo * 0.7 + item.fase) * 0.16;
-            item.sprite.position.x = item.xBase + Math.sin(t * item.ritmo * 0.5 + item.fase) * 0.004;
+            item.sprite.position.x =
+              item.xBase + Math.sin(t * item.ritmo * 0.5 + item.fase) * 0.004;
           }
           halo.material.opacity = 0.85 + Math.sin(t * 2.3) * 0.12;
 
-          const atributo = geometria.getAttribute('position') as InstanceType<typeof THREE.BufferAttribute>;
+          const atributo = geometria.getAttribute('position') as InstanceType<
+            typeof THREE.BufferAttribute
+          >;
           for (let i = 0; i < poeira; i++) {
             atributo.setY(i, atributo.getY(i) + delta * 0.012);
             if (atributo.getY(i) > 1) atributo.setY(i, -1);
@@ -440,7 +497,8 @@
         sceneRoot.traverse((objeto) => {
           const mesh = objeto as InstanceType<typeof THREE.Mesh>;
           mesh.geometry?.dispose?.();
-          const material = mesh.material as InstanceType<typeof THREE.MeshBasicMaterial> | undefined;
+          const material = mesh.material as
+            InstanceType<typeof THREE.MeshBasicMaterial> | undefined;
           material?.map?.dispose?.();
           material?.dispose?.();
         });
@@ -457,7 +515,13 @@
   });
 </script>
 
-<div class="cena" bind:this={host} data-testid="jornada-cena" data-scene={scene} data-progress={progress}>
+<div
+  class="cena"
+  bind:this={host}
+  data-testid="jornada-cena"
+  data-scene={scene}
+  data-progress={progress}
+>
   <div class="vinheta" aria-hidden="true"></div>
 </div>
 

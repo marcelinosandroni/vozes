@@ -9,7 +9,9 @@ describe('isNewer', () => {
   });
 
   it('says no when the sha is the same, even with a new timestamp', () => {
-    expect(isNewer(running, { commits: 36, sha: 'abc1234', builtAt: '2026-12-13T02:00:00Z' })).toBe(false);
+    expect(isNewer(running, { commits: 36, sha: 'abc1234', builtAt: '2026-12-13T02:00:00Z' })).toBe(
+      false
+    );
   });
 
   it('never reloads on missing information', () => {

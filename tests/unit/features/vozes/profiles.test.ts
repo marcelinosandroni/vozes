@@ -72,7 +72,10 @@ describe('perfis de voz', () => {
   });
 
   it('o Moisés já medido continua sendo homem (F0 de 113 Hz)', () => {
-    const moises = profileOf('moises') as unknown as { measured_f0_hz?: number; measured_gender?: string };
+    const moises = profileOf('moises') as unknown as {
+      measured_f0_hz?: number;
+      measured_gender?: string;
+    };
     expect(moises.measured_gender).toBe('homem');
     expect(moises.measured_f0_hz).toBeLessThan(158);
   });
