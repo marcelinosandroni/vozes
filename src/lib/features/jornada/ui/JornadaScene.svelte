@@ -256,6 +256,23 @@
 
       const chamas = fogo.map((f) => f.sprite);
 
+      /**
+       * O grão multiplica a cor da duna: mapa escuro apaga a cena inteira (já aconteceu). A cena
+       * publica a luminância média do grão e a contagem de chamas, e o e2e cobra os dois.
+       */
+      function luminanciaDoGrao(textura: InstanceType<typeof THREE.CanvasTexture>): number {
+        const imagem = textura.image as HTMLCanvasElement;
+        const ctx = imagem.getContext('2d')!;
+        const dados = ctx.getImageData(0, 0, imagem.width, imagem.height).data;
+        let soma = 0;
+        for (let i = 0; i < dados.length; i += 4) soma += (dados[i] + dados[i + 1] + dados[i + 2]) / 3;
+        return soma / (dados.length / 4);
+      }
+
+      host.dataset.grainLuma = luminanciaDoGrao(grao).toFixed(0);
+      host.dataset.flames = String(chamas.length);
+      host.dataset.dunes = String([fundo, meio, frente].length);
+
       const sombra = new THREE.Mesh(
         new THREE.PlaneGeometry(0.62, 0.12),
         new THREE.MeshBasicMaterial({

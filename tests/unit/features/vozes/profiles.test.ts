@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  NON_CHARACTER_VOICES,
   VOICE_PROFILES,
+  characterProfiles,
   describeVoice,
   directionMatchesGender,
+  isCharacter,
   profileOf
 } from '$features/vozes/domain/voice-profiles';
 import { VOICES } from '$features/vozes/domain/voices';
@@ -10,11 +13,25 @@ import { VOICES } from '$features/vozes/domain/voices';
 describe('perfis de voz', () => {
   it('todo personagem do app tem perfil, e todo perfil tem personagem', () => {
     const ids = VOICES.map((v) => v.id).sort();
-    // convite e narrador não são personagens: um é a saudação, o outro conduz a jornada
-    const perfis = VOICE_PROFILES.map((p) => p.id)
-      .filter((id) => id !== 'convite' && id !== 'narrador')
+    const perfis = characterProfiles()
+      .map((p) => p.id)
       .sort();
     expect(perfis).toEqual(ids);
+  });
+
+  it('perfil sem personagem precisa estar declarado como não-personagem', () => {
+    // a falha anterior vinha daqui: uma voz nova que não é gente quebrava a bijeção sem dizer por quê
+    const orfaos = VOICE_PROFILES.filter(
+      (perfil) => isCharacter(perfil) && !VOICES.some((voz) => voz.id === perfil.id)
+    );
+    expect(
+      orfaos.map((p) => p.id),
+      'declare a voz em NON_CHARACTER_VOICES se ela não for personagem'
+    ).toEqual([]);
+
+    for (const id of NON_CHARACTER_VOICES) {
+      expect(profileOf(id), `${id} declarado mas ausente do arquivo`).not.toBeNull();
+    }
   });
 
   it('a direção diz o gênero, senão o sintetizador escolhe por conta', () => {
@@ -62,10 +79,9 @@ describe('perfis de voz', () => {
 });
 describe('parâmetros de geração', () => {
   it('toda voz já gerada registra semente e parâmetros completos', () => {
-    const geradas = VOICE_PROFILES.filter(
-      (v) =>
-        v.id !== 'narrador' &&
-        (v as unknown as { generation?: { wav_sha256?: string } }).generation?.wav_sha256
+    // só entra quem tem áudio próprio provado; narrador e convite gravam por etapa/página
+    const geradas = characterProfiles().filter(
+      (v) => (v as unknown as { generation?: { wav_sha256?: string } }).generation?.wav_sha256
     );
     expect(geradas.length).toBeGreaterThan(0);
 

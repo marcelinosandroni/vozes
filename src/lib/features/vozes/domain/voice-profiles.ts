@@ -23,6 +23,24 @@ export type VoiceProfileEntry = {
 
 export const VOICE_PROFILES: VoiceProfileEntry[] = data.voices as VoiceProfileEntry[];
 
+/**
+ * Vozes que não são personagem: a saudação da primeira visita e o narrador das jornadas.
+ *
+ * Existe como lista nomeada porque a alternativa já custou caro — quando o narrador entrou, dois
+ * testes quebraram com mensagem confusa ("todo perfil tem personagem"). Agora quem adiciona uma voz
+ * que não é gente declara aqui, e quem adiciona um personagem não mexe.
+ */
+export const NON_CHARACTER_VOICES = ['convite', 'narrador'] as const;
+
+export function isCharacter(profile: VoiceProfileEntry): boolean {
+  return !(NON_CHARACTER_VOICES as readonly string[]).includes(profile.id);
+}
+
+/** Só os personagens, na ordem do arquivo — o que a tela mostra e o testes comparam. */
+export function characterProfiles(): VoiceProfileEntry[] {
+  return VOICE_PROFILES.filter(isCharacter);
+}
+
 export function profileOf(id: string): VoiceProfileEntry | null {
   return VOICE_PROFILES.find((voice) => voice.id === id) ?? null;
 }

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectClipPlaying, expectClipServed } from './support/clip';
 
 /**
  * A primeira etapa da jornada: a cena existe e desenha, a narração toca, o texto e o versículo
@@ -32,18 +33,12 @@ test('a fala de Moisés chega com o versículo do lado', async ({ page }) => {
 });
 
 test('começar toca a narração, e o arquivo é servido', async ({ page, request }) => {
-  // o arquivo existe e é servido — 200 ou 206, porque o navegador pede faixa
-  const audio = await request.get('/vozes/j-01-arbusto-a.mp3');
-  expect([200, 206]).toContain(audio.status());
-  expect(audio.headers()['content-type']).toContain('audio');
+  await expectClipServed(request, '/vozes/j-01-arbusto-a.mp3');
 
   await page.goto('/jornada', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Começar' }).click();
 
-  // o player registra no <html> o que fez, então silêncio vira informação
-  await expect
-    .poll(async () => page.evaluate(() => document.documentElement.dataset.clip ?? ''))
-    .toContain('playing /vozes/j-01-arbusto-a.mp3');
+  await expectClipPlaying(page, '/vozes/j-01-arbusto-a.mp3');
 });
 
 test('avançar até o fim mostra o encerramento e permite ver de novo', async ({ page }) => {
