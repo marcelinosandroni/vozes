@@ -12,6 +12,7 @@
   import LocalViewport from '$shared/ui/LocalViewport.svelte';
   import Spirit from '$shared/ui/Spirit.svelte';
   import VersionBadge from '$shared/ui/VersionBadge.svelte';
+  import AutoUpdate from '$shared/ui/AutoUpdate.svelte';
 
   let { children } = $props();
 
@@ -151,6 +152,7 @@
   <main id="main" tabindex="-1">{@render children()}</main>
 
   {#if browser}
+    <AutoUpdate />
     <Spirit />
     <SoundInvite />
   {/if}

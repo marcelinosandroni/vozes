@@ -35,4 +35,11 @@ export const VERSION = ${JSON.stringify({ base, commits, sha, builtAt }, null, 2
 `;
 
 writeFileSync(join(root, 'src', 'lib', 'shared', 'version.generated.ts'), body);
+
+// Publicado em static/ para o app comparar com o que está aberto na aba e se atualizar sozinho.
+writeFileSync(
+  join(root, 'static', 'version.json'),
+  JSON.stringify({ commits, sha, builtAt }, null, 2) + '\n'
+);
+
 console.log(`versão ${base} + ${commits} commits · build ${sha}`);
