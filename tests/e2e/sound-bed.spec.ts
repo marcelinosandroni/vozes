@@ -33,6 +33,30 @@ test('o fundo só entra depois do aceite, e alguém assume', async ({ page }) =>
     .toMatch(/youtube|synth/);
 });
 
+test('o player fica invisível: som sem vídeo na tela', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole('button', { name: 'Ouvir agora' }).click();
+
+  const alvo = page.locator('#vozes-youtube-bed');
+  await expect(alvo).toHaveCount(1, { timeout: 15000 });
+
+  const estilo = await alvo.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { opacity: s.opacity, width: r.width, height: r.height, pointerEvents: s.pointerEvents, aria: el.getAttribute('aria-hidden') };
+  });
+
+  // Playwright chama de "visível" qualquer coisa com área, mesmo opacity 0 — por isso as
+  // asserções numéricas acima é que valem; aqui só confirmamos o opaco zero de verdade.
+  expect(Number(estilo.opacity)).toBe(0);
+  expect(estilo.width).toBeLessThanOrEqual(2);
+  expect(estilo.height).toBeLessThanOrEqual(2);
+  expect(estilo.pointerEvents).toBe('none');
+  expect(estilo.aria).toBe('true');
+});
+
 test('recusar não cria player nenhum', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());

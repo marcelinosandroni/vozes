@@ -12,14 +12,30 @@
  *    list is a fallback chain and a failure moves to the next id before giving up.
  */
 
-/** Long compilations, checked with YouTube's oEmbed before being listed. */
+/** Long compilations, each checked against YouTube's oEmbed before being listed. */
 export const WORSHIP_IDS = [
   'yT3TiLuSEFM',
   'SyJhKXEabK4',
   '6HBIEuwRfQ0',
   '9zQ1M5JWsJ4',
-  'x8KlOTW3pTc'
+  'x8KlOTW3pTc',
+  'wVyWFx-ht_Q',
+  'NlLQKisgeFw',
+  'NB6ogh8SGiQ'
 ] as const;
+
+/**
+ * Shuffled copy: opening the app twice should not play the same song twice. Pure and seeded so it
+ * can be tested; the app passes Math.random.
+ */
+export function shuffleIds(random: () => number = Math.random): string[] {
+  const order = [...WORSHIP_IDS];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
 
 const API_SRC = 'https://www.youtube.com/iframe_api';
 const CONTAINER_ID = 'vozes-youtube-bed';
@@ -95,6 +111,7 @@ export function createYouTubeBed(
   const volume = options.volume ?? 26; // low on purpose: it sits under a voice
   let player: YTPlayer | null = null;
   let running = false;
+  let order: string[] = shuffleIds();
   let index = 0;
   let container: HTMLElement | null = null;
 
@@ -102,27 +119,28 @@ export function createYouTubeBed(
     container?.remove();
     container = document.createElement('div');
     container.id = CONTAINER_ID;
-    // Visible on purpose, and small: the video is a courtesy, the player is a strip.
+    // Invisible by design: the player is plumbing, not a control. One pixel, no pointer events,
+    // out of the reading area — the sound is the feature, the iframe is not.
     Object.assign(container.style, {
       position: 'fixed',
-      left: '12px',
-      bottom: '12px',
-      width: '200px',
-      height: '40px',
+      left: '0',
+      bottom: '0',
+      width: '1px',
+      height: '1px',
       overflow: 'hidden',
-      borderRadius: '10px',
-      border: '1px solid rgba(201,162,39,0.35)',
-      background: '#14110d',
-      zIndex: '30'
+      opacity: '0',
+      pointerEvents: 'none',
+      zIndex: '1'
     } satisfies Partial<CSSStyleDeclaration>);
+    container.setAttribute('aria-hidden', 'true');
 
     const frame = document.createElement('div');
-    frame.style.cssText = 'width:200px;height:120px;margin-top:-40px;pointer-events:none;';
+    frame.style.cssText = 'width:1px;height:1px;pointer-events:none;';
     container.appendChild(frame);
     document.body.appendChild(container);
 
     player = new yt.Player(frame, {
-      videoId: WORSHIP_IDS[index],
+      videoId: order[index],
       playerVars: {
         autoplay: 1,
         controls: 0,
@@ -149,7 +167,7 @@ export function createYouTubeBed(
 
   function next() {
     index += 1;
-    if (index >= WORSHIP_IDS.length) {
+    if (index >= order.length) {
       player?.destroy?.();
       player = null;
       container?.remove();
@@ -158,13 +176,16 @@ export function createYouTubeBed(
       options.onFallback?.();
       return;
     }
-    player?.loadVideoById?.(WORSHIP_IDS[index]);
+    player?.loadVideoById?.(order[index]);
   }
 
   return {
     start() {
       if (running) return;
       running = true;
+      // baralho novo a cada entrada, para duas aberturas não começarem na mesma música
+      order = shuffleIds();
+      index = 0;
       loadYouTubeApi()
         .then((yt) => {
           if (!running) return;
