@@ -20,7 +20,9 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && pnpm run db:up && pnpm run db:migrate",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "predev": "node scripts/version.mjs",
+    "prebuild": "node scripts/version.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",

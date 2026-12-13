@@ -7,7 +7,8 @@
    * one Points buffer of 48 particles, device pixel ratio capped at 1.75, and the render loop stops
    * when the tab is hidden or when the person asked for reduced motion.
    */
-  import { createSpirit, positionOf, seeded } from '$shared/spirit/motion';
+  import { createSpirit, gutterZones, pointInZones, positionOf, seeded } from '$shared/spirit/motion';
+  import type { Zone } from '$shared/spirit/motion';
   import { drawAngel, drawComet, drawMeteor, drawStar } from '$shared/spirit/art';
   import type { Shape } from '$shared/spirit/motion';
 
@@ -47,17 +48,34 @@
         return t;
       };
 
+      // Light adds; paint covers. The three travelling shapes are additive so the gold reads like
+      // brightness instead of a sticker. The angel keeps normal blending: it has linework to keep.
       const materials: Record<Shape, InstanceType<typeof THREE.SpriteMaterial>> = {
-        star: new THREE.SpriteMaterial({ map: texture(drawStar()), transparent: true, depthWrite: false }),
-        comet: new THREE.SpriteMaterial({ map: texture(drawComet()), transparent: true, depthWrite: false }),
-        meteor: new THREE.SpriteMaterial({ map: texture(drawMeteor()), transparent: true, depthWrite: false }),
+        star: new THREE.SpriteMaterial({
+          map: texture(drawStar()),
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }),
+        comet: new THREE.SpriteMaterial({
+          map: texture(drawComet()),
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }),
+        meteor: new THREE.SpriteMaterial({
+          map: texture(drawMeteor()),
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        }),
         angel: new THREE.SpriteMaterial({ map: texture(drawAngel()), transparent: true, depthWrite: false })
       };
 
       const sprites = Object.fromEntries(
         (Object.keys(materials) as Shape[]).map((shape) => {
           const sprite = new THREE.Sprite(materials[shape]);
-          sprite.scale.setScalar(shape === 'angel' ? 0.34 : 0.2);
+          sprite.scale.setScalar(shape === 'angel' ? 0.36 : 0.24);
           sprite.material.opacity = shape === 'star' ? 1 : 0;
           scene.add(sprite);
           return [shape, sprite];
@@ -82,7 +100,26 @@
       );
       scene.add(trail);
 
-      const spirit = createSpirit(seeded(Date.now() % 100000));
+      const random = seeded(Date.now() % 100000);
+
+      /** The reading column, so the spirit keeps to the gutters and never covers a paragraph. */
+      function contentZone(): Zone {
+        const main = document.querySelector('main');
+        const rect = main?.getBoundingClientRect();
+        const width = window.innerWidth || 1;
+        const height = window.innerHeight || 1;
+        if (!rect || rect.width < 40) return { x0: 0.18, y0: 0.14, x1: 0.82, y1: 0.86 };
+        return {
+          x0: Math.max(0, rect.left / width),
+          y0: Math.max(0, rect.top / height),
+          x1: Math.min(1, rect.right / width),
+          y1: Math.min(1, rect.bottom / height)
+        };
+      }
+
+      const spirit = createSpirit(random, undefined, () =>
+        pointInZones(random, gutterZones(contentZone()))
+      );
       let head = 0;
 
       function resize() {
@@ -127,7 +164,7 @@
         // the angel breathes; the star only glints
         const t = performance.now() / 1000;
         const breathe = state.shape === 'angel' ? 1 + Math.sin(t * 1.6) * 0.03 : 1;
-        active.scale.setScalar((state.shape === 'angel' ? 0.34 : 0.2) * breathe);
+        active.scale.setScalar((state.shape === 'angel' ? 0.36 : 0.24) * breathe);
 
         if (state.phase === 'travel') {
           positions[head * 3] = previous.x + (x - previous.x) * 0.5;
@@ -138,6 +175,11 @@
         }
 
         previous.set(x, y);
+
+        // Where the sprite is, in the same 0..1 space the tests use. Cheap, and it lets a test
+        // prove the spirit is not parked over a paragraph without reading pixels.
+        const stamp = `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
+        if (host!.dataset.spirit !== stamp) host!.dataset.spirit = stamp;
       }
 
       function loop(now: number) {

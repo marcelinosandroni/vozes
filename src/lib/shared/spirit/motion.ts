@@ -78,16 +78,65 @@ export function randomPoint(random: () => number, margin = 0.14): Point {
   };
 }
 
+/** A rectangle in the same 0..1 space as the points. */
+export type Zone = { x0: number; y0: number; x1: number; y1: number };
+
+/**
+ * Bands where the spirit may stand: the gutters around the reading column.
+ *
+ * The star is decoration, so it never parks over a paragraph. Given the content rectangle, the
+ * allowed places are the four margins around it — and when the column fills the screen (a phone),
+ * the bands collapse and the spirit keeps to the very edge.
+ */
+export function gutterZones(content: Zone, edge = 0.035, pad = 0.045): Zone[] {
+  const zones: Zone[] = [];
+  const left = content.x0 - pad;
+  const right = 1 - content.x1 - pad;
+
+  if (left > edge + 0.03) zones.push({ x0: edge, y0: edge, x1: content.x0 - pad, y1: 1 - edge });
+  if (right > edge + 0.03) zones.push({ x0: content.x1 + pad, y0: edge, x1: 1 - edge, y1: 1 - edge });
+
+  const top = content.y0 - pad;
+  if (top > edge + 0.03) zones.push({ x0: edge, y0: edge, x1: 1 - edge, y1: content.y0 - pad });
+
+  const bottom = 1 - content.y1 - pad;
+  if (bottom > edge + 0.03) zones.push({ x0: edge, y0: content.y1 + pad, x1: 1 - edge, y1: 1 - edge });
+
+  return zones.length ? zones : [{ x0: edge, y0: edge, x1: 1 - edge, y1: 1 - edge }];
+}
+
+/** Picks a point weighted by area, so a wide gutter is not starved by a narrow one. */
+export function pointInZones(random: () => number, zones: Zone[]): Point {
+  const areas = zones.map((z) => Math.max(0, z.x1 - z.x0) * Math.max(0, z.y1 - z.y0));
+  const total = areas.reduce((sum, a) => sum + a, 0) || 1;
+
+  let ticket = random() * total;
+  for (let i = 0; i < zones.length; i++) {
+    ticket -= areas[i];
+    if (ticket <= 0 || i === zones.length - 1) {
+      const zone = zones[i];
+      return {
+        x: zone.x0 + random() * Math.max(0, zone.x1 - zone.x0),
+        y: zone.y0 + random() * Math.max(0, zone.y1 - zone.y0)
+      };
+    }
+  }
+  return { x: 0.5, y: 0.5 };
+}
+
+export type PointPicker = () => Point;
+
 export function createSpirit(
   random: () => number = Math.random,
-  config: Config = DEFAULT_CONFIG
+  config: Config = DEFAULT_CONFIG,
+  pickPoint: PointPicker = () => randomPoint(random)
 ): { state: SpiritState; step(deltaMs: number): SpiritState } {
   let state: SpiritState = {
     phase: 'rest',
     shape: 'star',
     remaining: between(config.restMs, random),
-    from: randomPoint(random),
-    to: randomPoint(random),
+    from: pickPoint(),
+    to: pickPoint(),
     progress: 0,
     duration: 0,
     pointing: false
@@ -102,7 +151,7 @@ export function createSpirit(
       ...state,
       phase: 'travel',
       from: { ...state.to },
-      to: randomPoint(random),
+      to: pickPoint(),
       duration,
       progress: 0,
       // comet and meteor are the travelling shapes; the star is for standing still

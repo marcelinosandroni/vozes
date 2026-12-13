@@ -4,6 +4,8 @@ import {
   createSpirit,
   easeInOutCubic,
   lerpPoint,
+  gutterZones,
+  pointInZones,
   randomPoint,
   seeded
 } from '$shared/spirit/motion';
@@ -123,5 +125,31 @@ describe('createSpirit', () => {
       }
     }
     expect(pointed).toBe(true);
+  });
+});
+describe('gutterZones', () => {
+  it('puts the bands around the reading column, never inside it', () => {
+    const zones = gutterZones({ x0: 0.3, y0: 0.2, x1: 0.7, y1: 0.8 });
+    expect(zones.length).toBe(4);
+    for (const zone of zones) {
+      const overlaps = zone.x1 > 0.3 && zone.x0 < 0.7 && zone.y1 > 0.2 && zone.y0 < 0.8;
+      expect(overlaps).toBe(false);
+    }
+  });
+
+  it('falls back to the whole screen when the column fills it (a phone)', () => {
+    const zones = gutterZones({ x0: 0.01, y0: 0.01, x1: 0.99, y1: 0.99 });
+    expect(zones).toHaveLength(1);
+    expect(zones[0]).toEqual({ x0: 0.035, y0: 0.035, x1: 0.965, y1: 0.965 });
+  });
+
+  it('samples only inside the allowed bands', () => {
+    const random = seeded(21);
+    const zones = gutterZones({ x0: 0.34, y0: 0.12, x1: 0.66, y1: 0.88 });
+    for (let i = 0; i < 400; i++) {
+      const p = pointInZones(random, zones);
+      const inside = p.x > 0.34 && p.x < 0.66 && p.y > 0.12 && p.y < 0.88;
+      expect(inside).toBe(false);
+    }
   });
 });

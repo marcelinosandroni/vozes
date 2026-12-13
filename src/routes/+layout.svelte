@@ -11,6 +11,7 @@
   import SoundInvite from '$shared/ui/SoundInvite.svelte';
   import LocalViewport from '$shared/ui/LocalViewport.svelte';
   import Spirit from '$shared/ui/Spirit.svelte';
+  import VersionBadge from '$shared/ui/VersionBadge.svelte';
 
   let { children } = $props();
 
@@ -76,6 +77,7 @@
       <span class="brand-mark" aria-hidden="true">✦</span>
       <span class="brand-name">VOZES</span>
     </a>
+    <VersionBadge />
     <LocalViewport />
 
     <button

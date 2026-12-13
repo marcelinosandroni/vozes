@@ -30,36 +30,52 @@ function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: num
 
 /** A four-point star with a soft core — the resting shape, and the app's own mark. */
 export function drawStar(): HTMLCanvasElement {
-  const canvas = sizeTexture();
+  const canvas = sizeTexture(320);
   const ctx = canvas.getContext('2d')!;
   const c = canvas.width / 2;
 
-  glow(ctx, c, c, c * 0.92, 0.55);
-
-  ctx.translate(c, c);
-  ctx.fillStyle = GOLD;
-  ctx.shadowColor = GOLD_DEEP;
-  ctx.shadowBlur = 18;
-
-  const long = c * 0.78;
-  const short = c * 0.18;
+  // The light, not the shape, is what makes it read as a star: a white core inside a warm halo,
+  // then two long rays with a gaussian falloff, then four faint diagonal sparkles.
+  const halo = ctx.createRadialGradient(c, c, 0, c, c, c);
+  halo.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  halo.addColorStop(0.08, 'rgba(255, 252, 240, 0.95)');
+  halo.addColorStop(0.22, 'rgba(255, 241, 200, 0.55)');
+  halo.addColorStop(0.55, 'rgba(240, 205, 120, 0.16)');
+  halo.addColorStop(1, 'rgba(240, 205, 120, 0)');
+  ctx.fillStyle = halo;
   ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const angle = (Math.PI / 4) * i - Math.PI / 2;
-    const radius = i % 2 === 0 ? long : short;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
+  ctx.arc(c, c, c, 0, Math.PI * 2);
   ctx.fill();
 
+  const ray = (length: number, width: number, alpha: number, angle: number) => {
+    ctx.save();
+    ctx.translate(c, c);
+    ctx.rotate(angle);
+    const gradient = ctx.createLinearGradient(0, 0, length, 0);
+    gradient.addColorStop(0, `rgba(255, 253, 245, ${alpha})`);
+    gradient.addColorStop(0.35, `rgba(255, 240, 200, ${alpha * 0.5})`);
+    gradient.addColorStop(1, 'rgba(255, 236, 190, 0)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.moveTo(0, -width);
+    ctx.quadraticCurveTo(length * 0.55, -width * 0.25, length, 0);
+    ctx.quadraticCurveTo(length * 0.55, width * 0.25, 0, width);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // four main rays, then four shorter diagonal ones — the classic diffraction cross
+  for (let i = 0; i < 4; i++) ray(c * 0.96, c * 0.05, 0.92, (Math.PI / 2) * i);
+  for (let i = 0; i < 4; i++) ray(c * 0.46, c * 0.028, 0.45, (Math.PI / 4) + (Math.PI / 2) * i);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 1)';
+  ctx.shadowColor = 'rgba(255, 244, 214, 0.95)';
+  ctx.shadowBlur = 26;
+  ctx.beginPath();
+  ctx.arc(c, c, c * 0.085, 0, Math.PI * 2);
+  ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.fillStyle = PARCHMENT;
-  ctx.beginPath();
-  ctx.arc(0, 0, c * 0.13, 0, Math.PI * 2);
-  ctx.fill();
 
   return canvas;
 }
