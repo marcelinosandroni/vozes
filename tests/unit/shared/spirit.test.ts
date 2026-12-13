@@ -137,10 +137,13 @@ describe('gutterZones', () => {
     }
   });
 
-  it('falls back to the whole screen when the column fills it (a phone)', () => {
+  it('keeps to the outer strips when the column fills the screen (a phone)', () => {
     const zones = gutterZones({ x0: 0.01, y0: 0.01, x1: 0.99, y1: 0.99 });
-    expect(zones).toHaveLength(1);
-    expect(zones[0]).toEqual({ x0: 0.035, y0: 0.035, x1: 0.965, y1: 0.965 });
+    expect(zones).toHaveLength(2);
+    // nunca o meio: as faixas ficam nas bordas, onde só existe preenchimento
+    for (const zone of zones) {
+      expect(zone.x1 <= 0.12 || zone.x0 >= 0.88).toBe(true);
+    }
   });
 
   it('samples only inside the allowed bands', () => {

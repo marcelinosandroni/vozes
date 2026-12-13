@@ -9,7 +9,7 @@
   let open = $state(false);
 
   const question =
-    'Quer ouvir o som imersivo? É um fundo lento, com as vozes por cima. Você pode desligar quando quiser, no canto da tela.';
+    'Quer ouvir o som imersivo? É um louvor de fundo, bem baixo, com as vozes por cima. Precisa de internet. Você pode desligar quando quiser, no canto da tela.';
 
   onMount(() => {
     if (!browser || !sound) return;

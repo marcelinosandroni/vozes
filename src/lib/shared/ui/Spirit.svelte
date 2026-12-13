@@ -104,21 +104,30 @@
 
       /** The reading column, so the spirit keeps to the gutters and never covers a paragraph. */
       function contentZone(): Zone {
-        const main = document.querySelector('main');
-        const rect = main?.getBoundingClientRect();
         const width = window.innerWidth || 1;
         const height = window.innerHeight || 1;
-        if (!rect || rect.width < 40) return { x0: 0.18, y0: 0.14, x1: 0.82, y1: 0.86 };
+        // The reading column and the navigation both count as content: the star belongs to the
+        // empty space around them, not on top of anything a person is looking at.
+        // Reading column and navigation both carry words, so both are forbidden. Clipped to the
+        // viewport: the column is usually taller than the screen, and an unclipped rect would claim
+        // the whole page and leave nowhere to stand.
+        const rects = ['main', '.rail']
+          .map((selector) => document.querySelector(selector)?.getBoundingClientRect())
+          .filter((rect): rect is DOMRect => Boolean(rect) && (rect?.width ?? 0) > 40);
+
+        if (!rects.length) return { x0: 0.2, y0: 0.16, x1: 0.8, y1: 0.84 };
+
         return {
-          x0: Math.max(0, rect.left / width),
-          y0: Math.max(0, rect.top / height),
-          x1: Math.min(1, rect.right / width),
-          y1: Math.min(1, rect.bottom / height)
+          x0: Math.max(0, Math.min(...rects.map((r) => r.left)) / width),
+          y0: Math.max(0, Math.min(...rects.map((r) => r.top)) / height),
+          x1: Math.min(1, Math.max(...rects.map((r) => r.right)) / width),
+          y1: Math.min(1, Math.max(...rects.map((r) => r.bottom)) / height)
         };
       }
 
+      // pad pequeno: numa tela larga a margem livre é estreita, e a estrela ainda precisa caber
       const spirit = createSpirit(random, undefined, () =>
-        pointInZones(random, gutterZones(contentZone()))
+        pointInZones(random, gutterZones(contentZone(), 0.02, 0.02))
       );
       let head = 0;
 
@@ -163,7 +172,16 @@
 
         // the angel breathes; the star only glints
         const t = performance.now() / 1000;
-        const breathe = state.shape === 'angel' ? 1 + Math.sin(t * 1.6) * 0.03 : 1;
+        // resting light twinkles, travelling light holds still so the motion stays readable
+        const breathe =
+          state.shape === 'angel'
+            ? 1 + Math.sin(t * 1.6) * 0.03
+            : state.phase === 'rest'
+              ? 1 + Math.sin(t * 2.2) * 0.04
+              : 1;
+        if (state.shape === 'star') {
+          active.material.opacity *= 0.86 + Math.abs(Math.sin(t * 1.7)) * 0.14;
+        }
         active.scale.setScalar((state.shape === 'angel' ? 0.36 : 0.24) * breathe);
 
         if (state.phase === 'travel') {

@@ -102,7 +102,14 @@ export function gutterZones(content: Zone, edge = 0.035, pad = 0.045): Zone[] {
   const bottom = 1 - content.y1 - pad;
   if (bottom > edge + 0.03) zones.push({ x0: edge, y0: content.y1 + pad, x1: 1 - edge, y1: 1 - edge });
 
-  return zones.length ? zones : [{ x0: edge, y0: edge, x1: 1 - edge, y1: 1 - edge }];
+  if (zones.length) return zones;
+
+  // A column wide enough to leave no room must not push the spirit back onto the text: keep it to
+  // the outermost strips, where only padding lives.
+  return [
+    { x0: edge, y0: edge, x1: 0.11, y1: 1 - edge },
+    { x0: 0.89, y0: edge, x1: 1 - edge, y1: 1 - edge }
+  ];
 }
 
 /** Picks a point weighted by area, so a wide gutter is not starved by a narrow one. */

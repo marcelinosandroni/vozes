@@ -28,19 +28,25 @@ function glow(ctx: CanvasRenderingContext2D, cx: number, cy: number, radius: num
   ctx.fill();
 }
 
-/** A four-point star with a soft core — the resting shape, and the app's own mark. */
+/**
+ * The resting star: mostly light, barely a shape.
+ *
+ * A real star seen through glass is a white core, a warm halo, two long diffraction spikes and a
+ * few short ones at 45°. Almost all of the drawing is the halo, which is why it reads as brightness
+ * instead of a gold sticker.
+ */
 export function drawStar(): HTMLCanvasElement {
-  const canvas = sizeTexture(320);
+  const canvas = sizeTexture(384);
   const ctx = canvas.getContext('2d')!;
   const c = canvas.width / 2;
 
-  // The light, not the shape, is what makes it read as a star: a white core inside a warm halo,
-  // then two long rays with a gaussian falloff, then four faint diagonal sparkles.
+  // halo: white heart, cream shoulder, gold dust, nothing at the edge
   const halo = ctx.createRadialGradient(c, c, 0, c, c, c);
   halo.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  halo.addColorStop(0.08, 'rgba(255, 252, 240, 0.95)');
-  halo.addColorStop(0.22, 'rgba(255, 241, 200, 0.55)');
-  halo.addColorStop(0.55, 'rgba(240, 205, 120, 0.16)');
+  halo.addColorStop(0.06, 'rgba(255, 255, 255, 1)');
+  halo.addColorStop(0.14, 'rgba(255, 252, 244, 0.92)');
+  halo.addColorStop(0.3, 'rgba(255, 240, 205, 0.42)');
+  halo.addColorStop(0.6, 'rgba(248, 220, 150, 0.12)');
   halo.addColorStop(1, 'rgba(240, 205, 120, 0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
@@ -52,28 +58,39 @@ export function drawStar(): HTMLCanvasElement {
     ctx.translate(c, c);
     ctx.rotate(angle);
     const gradient = ctx.createLinearGradient(0, 0, length, 0);
-    gradient.addColorStop(0, `rgba(255, 253, 245, ${alpha})`);
-    gradient.addColorStop(0.35, `rgba(255, 240, 200, ${alpha * 0.5})`);
+    gradient.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+    gradient.addColorStop(0.25, `rgba(255, 253, 246, ${alpha * 0.72})`);
+    gradient.addColorStop(0.6, `rgba(255, 240, 205, ${alpha * 0.22})`);
     gradient.addColorStop(1, 'rgba(255, 236, 190, 0)');
     ctx.fillStyle = gradient;
     ctx.beginPath();
     ctx.moveTo(0, -width);
-    ctx.quadraticCurveTo(length * 0.55, -width * 0.25, length, 0);
-    ctx.quadraticCurveTo(length * 0.55, width * 0.25, 0, width);
+    ctx.quadraticCurveTo(length * 0.5, -width * 0.18, length, 0);
+    ctx.quadraticCurveTo(length * 0.5, width * 0.18, 0, width);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
   };
 
-  // four main rays, then four shorter diagonal ones — the classic diffraction cross
-  for (let i = 0; i < 4; i++) ray(c * 0.96, c * 0.05, 0.92, (Math.PI / 2) * i);
-  for (let i = 0; i < 4; i++) ray(c * 0.46, c * 0.028, 0.45, (Math.PI / 4) + (Math.PI / 2) * i);
+  // long vertical and horizontal spikes, then the diagonal ones a star has when it is bright
+  for (let i = 0; i < 4; i++) ray(c * 0.98, c * 0.035, 0.96, (Math.PI / 2) * i);
+  for (let i = 0; i < 4; i++) ray(c * 0.5, c * 0.02, 0.42, Math.PI / 4 + (Math.PI / 2) * i);
+
+  // white core, with a bloom that spills over the spikes
+  const core = ctx.createRadialGradient(c, c, 0, c, c, c * 0.22);
+  core.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  core.addColorStop(0.45, 'rgba(255, 255, 255, 0.85)');
+  core.addColorStop(1, 'rgba(255, 246, 220, 0)');
+  ctx.fillStyle = core;
+  ctx.beginPath();
+  ctx.arc(c, c, c * 0.22, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = 'rgba(255, 255, 255, 1)';
-  ctx.shadowColor = 'rgba(255, 244, 214, 0.95)';
-  ctx.shadowBlur = 26;
+  ctx.shadowColor = 'rgba(255, 246, 220, 1)';
+  ctx.shadowBlur = 34;
   ctx.beginPath();
-  ctx.arc(c, c, c * 0.085, 0, Math.PI * 2);
+  ctx.arc(c, c, c * 0.055, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
 
