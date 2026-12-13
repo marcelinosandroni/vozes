@@ -30,7 +30,7 @@ test('the choir puts nine voices on screen', async ({ page }) => {
 test('choosing a voice shows its tagline and opens the conversation', async ({ page }) => {
   await page.goto('/vozes');
 
-  const moises = choir(page).getByRole('button', { name: /Moisés/ });
+  const moises = choir(page).getByRole('button', { name: /^Moisés/ });
   await expect(moises).toHaveAttribute('aria-pressed', 'false');
 
   await moises.click();
@@ -45,7 +45,7 @@ test('choosing a voice shows its tagline and opens the conversation', async ({ p
 test('a message about fear answers with at least one citation', async ({ page }) => {
   await page.goto('/vozes');
   await choir(page)
-    .getByRole('button', { name: /Moisés/ })
+    .getByRole('button', { name: /^Moisés/ })
     .click();
 
   await page.getByLabel(/Sua palavra/).fill('estou com medo');
@@ -86,7 +86,7 @@ test('a message the text cannot answer is refused, not invented', async ({ page 
 test('the whole conversation is operable by keyboard alone', async ({ page }) => {
   await page.goto('/vozes');
 
-  const moises = choir(page).getByRole('button', { name: /Moisés/ });
+  const moises = choir(page).getByRole('button', { name: /^Moisés/ });
   await moises.focus();
   await page.keyboard.press('Enter');
   await expect(moises).toHaveAttribute('aria-pressed', 'true');

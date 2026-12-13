@@ -35,7 +35,7 @@
     <button
       class="hear"
       type="button"
-      aria-label="Ouvir {voice.name}"
+      aria-label="Ouvir a voz de {voice.name}"
       onclick={(event) => {
         event.stopPropagation();
         tocando = true;
