@@ -14,6 +14,7 @@
 
   const sound = useSound();
   const hasClip = $derived(clipFor(voice.id) !== null);
+  let tocando = $state(false);
 </script>
 
 <li class="card" class:selected>
@@ -37,11 +38,16 @@
       aria-label="Ouvir {voice.name}"
       onclick={(event) => {
         event.stopPropagation();
-        sound.speakAs(voice.id);
+        tocando = true;
+        sound.speakAs(voice.id, undefined, () => {
+          tocando = false;
+        });
+        // se o navegador bloquear e o clipe nunca começar, o rótulo não pode ficar preso
+        setTimeout(() => (tocando = false), 12000);
       }}
     >
-      <span aria-hidden="true">▷</span>
-      <span class="hear-label">ouvir</span>
+      <span aria-hidden="true">{tocando ? '▮▮' : '▷'}</span>
+      <span class="hear-label">{tocando ? 'tocando…' : 'ouvir'}</span>
     </button>
   {/if}
 </li>

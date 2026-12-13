@@ -41,6 +41,15 @@ export function createSound(initialEnabled: boolean) {
     systemVoice = pickVoice(available) as SpeechSynthesisVoice | null;
   }
 
+  /** Last thing the clip player did, on <html> — the only way to tell silence from a broken file. */
+  function mark(state: string) {
+    try {
+      document.documentElement.dataset.clip = state;
+    } catch {
+      /* server render */
+    }
+  }
+
   /** Mirrors the bed state on <html> so a test — or devtools — can tell if the room is playing. */
   function mirror(state: 'running' | 'suspended') {
     try {
@@ -59,16 +68,22 @@ export function createSound(initialEnabled: boolean) {
     try {
       const audio = new Audio(src);
       audio.preload = 'auto';
+      audio.volume = 1;
       speaking = true;
       bed?.duck();
-      const done = () => {
+      mark(`playing ${src}`);
+
+      const done = (estado: string) => {
         speaking = false;
         bed?.unduck();
+        mark(estado);
         onEnd?.();
       };
-      audio.onended = done;
-      audio.onerror = done;
-      void audio.play().catch(done);
+
+      audio.onended = () => done(`ended ${src}`);
+      // um clipe que não toca precisa dizer por quê, senão o silêncio parece bug do app
+      audio.onerror = () => done(`error ${audio.error?.code ?? '?'} ${src}`);
+      void audio.play().catch((erro: DOMException) => done(`blocked ${erro.name} ${src}`));
       return true;
     } catch {
       return false;
