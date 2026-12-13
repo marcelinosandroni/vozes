@@ -1,6 +1,7 @@
 import { createAmbient, type AmbientHandle } from './ambient';
 import { profileFor, pickVoice, type VoiceProfile } from './voice-profile';
 import { clipFor, INVITE_CLIP } from './clips';
+import { createYouTubeBed, type YouTubeBed } from './youtube';
 
 const SOUND_KEY = 'vozes.sound';
 const INVITED_KEY = 'vozes.sound.invited';
@@ -19,6 +20,8 @@ export function createSound(initialEnabled: boolean) {
   let enabled = $state(initialEnabled);
   let speaking = $state(false);
   let ambient: AmbientHandle | null = null;
+  let bed: YouTubeBed | null = null;
+  let bedMode = $state<'youtube' | 'synth'>('youtube');
   let synth = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
   let systemVoice: SpeechSynthesisVoice | null = null;
 
@@ -81,9 +84,11 @@ export function createSound(initialEnabled: boolean) {
       audio.preload = 'auto';
       speaking = true;
       ambient?.duck();
+      bed?.duck();
       const done = () => {
         speaking = false;
         ambient?.unduck();
+      bed?.unduck();
         onEnd?.();
       };
       audio.onended = done;
@@ -111,14 +116,17 @@ export function createSound(initialEnabled: boolean) {
     utterance.pitch = profile.pitch;
     speaking = true;
     ambient?.duck();
+      bed?.duck();
     utterance.onend = () => {
       speaking = false;
       ambient?.unduck();
+      bed?.unduck();
       onEnd?.();
     };
     utterance.onerror = () => {
       speaking = false;
       ambient?.unduck();
+      bed?.unduck();
       onEnd?.();
     };
     synth.speak(utterance);
@@ -144,14 +152,31 @@ export function createSound(initialEnabled: boolean) {
     get speaking() {
       return speaking;
     },
+    /** `youtube` while the worship bed plays, `synth` once it gave up. */
+    get bedMode() {
+      return bedMode;
+    },
 
     /** Called from a real user gesture: browsers refuse audio before one. */
     start() {
       ensureAmbient();
       ambient?.start();
+      // The worship bed comes first; the synthesised pad stays muted underneath as a stand-in for
+      // when YouTube is blocked, offline, or refuses autoplay.
+      ambient?.setVolume(0.01);
+      bed = createYouTubeBed({
+        onFallback: () => {
+          bedMode = 'synth';
+          ambient?.setVolume(0.085);
+        }
+      });
+      bed.start();
+      bedMode = 'youtube';
       persist(true);
     },
     stop() {
+      bed?.stop();
+      bed = null;
       ambient?.stop();
       persist(false);
     },
@@ -180,14 +205,17 @@ export function createSound(initialEnabled: boolean) {
       utterance.pitch = profile.pitch;
       speaking = true;
       ambient?.duck();
+      bed?.duck();
       utterance.onend = () => {
         speaking = false;
         ambient?.unduck();
+      bed?.unduck();
         onEnd?.();
       };
       utterance.onerror = () => {
         speaking = false;
         ambient?.unduck();
+      bed?.unduck();
         onEnd?.();
       };
       synth.speak(utterance);
@@ -197,6 +225,7 @@ export function createSound(initialEnabled: boolean) {
       synth?.cancel();
       speaking = false;
       ambient?.unduck();
+      bed?.unduck();
     },
 
     hasSpeech() {
