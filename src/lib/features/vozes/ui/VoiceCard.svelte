@@ -2,12 +2,15 @@
   import type { Voice } from '../domain/voices';
   import { useSound } from '$shared/audio/context';
   import { clipFor } from '$shared/audio/clips';
+  import { describeVoice, profileOf } from '../domain/voice-profiles';
 
   let {
     voice,
     selected = false,
     onselect
   }: { voice: Voice; selected?: boolean; onselect: (id: Voice['id']) => void } = $props();
+
+  const profile = $derived(profileOf(voice.id));
 
   const sound = useSound();
   const hasClip = $derived(clipFor(voice.id) !== null);
@@ -18,8 +21,14 @@
     <span class="name">{voice.name}</span>
     <span class="era verse-ref">{voice.era}</span>
   </button>
+  {#if profile}
+    <p class="voz">{describeVoice(profile)}</p>
+  {/if}
   {#if selected}
     <p class="tagline">{voice.tagline}</p>
+    {#if profile}
+      <p class="ancora">{profile.anchor} · {profile.pace}</p>
+    {/if}
   {/if}
   {#if hasClip && sound}
     <button
@@ -38,6 +47,21 @@
 </li>
 
 <style>
+  .voz {
+    margin: 2px 0 0;
+    padding: 0 4px;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+  }
+
+  .ancora {
+    margin: 4px 0 0;
+    padding: 0 4px 6px;
+    font-size: 0.7rem;
+    color: var(--color-ink-soft);
+  }
+
   .card {
     list-style: none;
     border: 1px solid var(--color-line);
