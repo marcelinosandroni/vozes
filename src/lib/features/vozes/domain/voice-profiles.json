@@ -15,7 +15,30 @@
       "reference": "morpheus_ref-clean.wav",
       "measured_f0_hz": 113.5,
       "measured_gender": "homem",
-      "measured_at": "2026-12-13"
+      "measured_at": "2026-12-13",
+      "generation": {
+        "seed": 20261213,
+        "cfg_value": 2.4,
+        "inference_timesteps": 12,
+        "min_len": 2,
+        "max_len": 4096,
+        "normalize": false,
+        "denoise": false,
+        "device": "mps",
+        "model": "openbmb/VoxCPM2",
+        "model_snapshot": "7936080b41163874f38610f46f438e2c0757f9fd",
+        "reference": "morpheus_ref-clean.wav",
+        "reference_sha256": "59058192cc1bbc5fde645e9e641feba6e831c0a1f269a26eda8aa1720b8ad304",
+        "text_sha256": "80ac93b1b99068a939ecea55ea5ac2bfc422d8cb16322f673da2cab72fc2a23c",
+        "ffmpeg": "-ac 1 -ar 32000 -b:a 96k -af loudnorm=I=-16:TP=-1.5:LRA=11",
+        "torch": "2.15.0",
+        "voxcpm_module": "/Users/marcelino.dias/dev/tts-lab/VoxCPM/src/voxcpm",
+        "python": "3.12.16",
+        "wav_sha256": "9bafcbf81f39b19ba537490aa44e537c5ff88c7b4c7b2a9ec3ed7f49f5587471",
+        "seconds": 6.56,
+        "generated_at": "2026-12-12T23:59:56",
+        "reproducible": true
+      }
     },
     {
       "id": "davi",
