@@ -42,7 +42,7 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } }
   ],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${port} --host 127.0.0.1`,
+    command: `pnpm run build && pnpm run preview -- --port ${port} --host 127.0.0.1`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
