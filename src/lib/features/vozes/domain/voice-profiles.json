@@ -38,6 +38,87 @@
         "seconds": 6.56,
         "generated_at": "2026-12-12T23:59:56",
         "reproducible": true
+      },
+      "fragments_audio": {
+        "model": "openbmb/VoxCPM2",
+        "device": "mps",
+        "reference": "morpheus_ref-clean.wav",
+        "ffmpeg": "-ac 1 -ar 32000 -b:a 96k -af loudnorm=I=-16:TP=-1.5:LRA=11",
+        "generated_at": "2026-12-13T00:14:35",
+        "items": [
+          {
+            "index": 1,
+            "file": "moises-01.mp3",
+            "seed": 20261214,
+            "seconds": 8.0,
+            "text_sha256": "933ed4f2ee52403d6e6e71d8c8fe03b5e25f62cc3d89899950d7ccb0354d6ac0",
+            "wav_sha256": "e3b9f930ea2cc5fb52b3a94b9884ca5979fa156091818cab395ae13fcb7f04bd"
+          },
+          {
+            "index": 2,
+            "file": "moises-02.mp3",
+            "seed": 20261215,
+            "seconds": 4.32,
+            "text_sha256": "79d84f54c807fd4aa1c8e3e2b9cd6c2a7e8b9cffd3cbec60509f0a77d7ff865c",
+            "wav_sha256": "9f07005b28ed34fdb01559ad582ba2662f84fa0c3d182a8ac1bcaef7e761ff95"
+          },
+          {
+            "index": 3,
+            "file": "moises-03.mp3",
+            "seed": 20261216,
+            "seconds": 8.48,
+            "text_sha256": "da0228e356525b6861d247838dbcbc876b98c25c94408a02595e70e7b1f5571c",
+            "wav_sha256": "aacb7414b7211bfb09179de84a382860a5d9349a56f33e74c85cc6340ae25e83"
+          },
+          {
+            "index": 4,
+            "file": "moises-04.mp3",
+            "seed": 20261217,
+            "seconds": 6.88,
+            "text_sha256": "e9ee37a4216da3ce9e64aea3c1ec3a541b18219c44bd10c242f6cccd69bf838f",
+            "wav_sha256": "d1d87fe81eebf18d0c145d7a4628f81d303a5a5ad89201bbc2d9137ba29ba6b7"
+          },
+          {
+            "index": 5,
+            "file": "moises-05.mp3",
+            "seed": 20261218,
+            "seconds": 6.88,
+            "text_sha256": "51aa693cb3528d97cfe6beeea540882d7c85b539bcb2ce39b7ac95752a4a64f3",
+            "wav_sha256": "64452ab0288177880ff0cfe1c93326daa606b9699ec438230f99187a9375774c"
+          },
+          {
+            "index": 6,
+            "file": "moises-06.mp3",
+            "seed": 20261219,
+            "seconds": 5.44,
+            "text_sha256": "0afce9d8d54cfb940375a1c5283ad7de5386a63a4d36f295dd55b560754263f6",
+            "wav_sha256": "ebb22b4b007df4503bd14618167e3c8d7708a835a9516007d0a249b19f252da8"
+          },
+          {
+            "index": 7,
+            "file": "moises-07.mp3",
+            "seed": 20261220,
+            "seconds": 5.6,
+            "text_sha256": "b5669c1d61b383da16d1ffcc565ec02145c46e9df64483c92083982f0133f0bb",
+            "wav_sha256": "f1ac7c88aab02acc2bca091c0643f58d34a58db0ae30bf2de18635ff743c134f"
+          },
+          {
+            "index": 8,
+            "file": "moises-08.mp3",
+            "seed": 20261221,
+            "seconds": 6.4,
+            "text_sha256": "f6daa8db4a9fe9dec2e8d6353660c794a9484bdd1e7aa47d8b909eaaa0f0623e",
+            "wav_sha256": "e9d185929709421b9b4d06e2220bd7523de0644bf0db4b7352fe7c9d26ae25b3"
+          },
+          {
+            "index": 9,
+            "file": "moises-09.mp3",
+            "seed": 20261222,
+            "seconds": 6.56,
+            "text_sha256": "458a4d560e9ec40f337b18d31e2691dbce9d2e04a232af27a3e4d4f08b3519cf",
+            "wav_sha256": "b02f16ef529265fe13520f8fae12cf0c57f985d7e6c588ddd3eb4bb65cbb8230"
+          }
+        ]
       }
     },
     {

@@ -23,6 +23,14 @@ export const VOICE_CLIPS = {
 /** The first-visit invitation, spoken rather than synthesised. */
 export const INVITE_CLIP = '/vozes/convite.mp3';
 
+/**
+ * Each fragment of a character has its own take: same voice, same reference, seed derived from the
+ * voice's seed, so the timbre holds from the first line to the last.
+ */
+export function fragmentClip(voiceId: string, index: number): string {
+  return `/vozes/${voiceId}-${String(index).padStart(2, '0')}.mp3`;
+}
+
 export type ClipId = keyof typeof VOICE_CLIPS;
 
 export function clipFor(voiceId: string): string | null {
