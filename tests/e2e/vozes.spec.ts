@@ -18,10 +18,12 @@ test('the choir puts nine voices on screen', async ({ page }) => {
   await page.goto('/vozes');
 
   await expect(page.getByRole('heading', { level: 1, name: 'O coro' })).toBeVisible();
-  await expect(choir(page).getByRole('button')).toHaveCount(9);
+  // nove cartas; cada carta tem também o botão de ouvir, então contar botões não serve
+  const cartas = choir(page).locator('li.card > button[aria-pressed]');
+  await expect(cartas).toHaveCount(9);
 
   for (const name of VOICES) {
-    await expect(choir(page).getByRole('button', { name: new RegExp(name) })).toBeVisible();
+    await expect(choir(page).getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible();
   }
 
   await page.screenshot({ path: 'test-results/vozes-choir.png', fullPage: true });
@@ -60,7 +62,7 @@ test('a message about fear answers with at least one citation', async ({ page })
 
 test('a request for a remedy is refused, with no citation', async ({ page }) => {
   await page.goto('/vozes');
-  await choir(page).getByRole('button', { name: /Jó/ }).click();
+  await choir(page).getByRole('button', { name: /^Jó/ }).click();
 
   await page.getByLabel(/Sua palavra/).fill('qual remédio eu tomo');
   await page.getByRole('button', { name: 'Enviar' }).click();
@@ -74,7 +76,7 @@ test('a request for a remedy is refused, with no citation', async ({ page }) => 
 
 test('a message the text cannot answer is refused, not invented', async ({ page }) => {
   await page.goto('/vozes');
-  await choir(page).getByRole('button', { name: /Rute/ }).click();
+  await choir(page).getByRole('button', { name: /^Rute/ }).click();
 
   await page.getByLabel(/Sua palavra/).fill('xilofone quântico tricô');
   await page.getByRole('button', { name: 'Enviar' }).click();
@@ -110,7 +112,7 @@ test('320px without horizontal scroll, with the conversation open', async ({ pag
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/vozes');
 
-  await choir(page).getByRole('button', { name: /Tomé/ }).click();
+  await choir(page).getByRole('button', { name: /^Tomé/ }).click();
   await page.getByLabel(/Sua palavra/).fill('estou com medo');
   await page.getByRole('button', { name: 'Enviar' }).click();
   await expect(page.getByRole('list', { name: 'Citações' })).toBeVisible();

@@ -8,7 +8,7 @@ test('o botão ouvir avisa que está tocando, e termina limpo', async ({ page })
   await page.setViewportSize({ width: 1300, height: 900 });
   await page.goto('/vozes', { waitUntil: 'networkidle' });
 
-  const botao = page.getByRole('button', { name: 'Ouvir Moisés' });
+  const botao = page.getByRole('button', { name: 'Ouvir a voz de Moisés' });
   await botao.click();
 
   await expect(page.locator('html')).toHaveAttribute('data-clip', /playing \/vozes\/moises\.mp3/);

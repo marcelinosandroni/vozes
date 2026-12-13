@@ -6,6 +6,13 @@ import { expect, test } from '@playwright/test';
  * recarrega enquanto alguém está digitando.
  */
 test('recarrega sozinho quando existe build novo', async ({ page }) => {
+  // headless no CI pode reportar a aba como oculta, e o guard de segurança barra o reload — a
+  // visibilidade é parte do cenário, então o teste a fixa antes de qualquer navegação
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+  });
+
   await page.goto('/');
 
   let reloads = 0;

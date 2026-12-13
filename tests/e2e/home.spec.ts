@@ -31,6 +31,15 @@ test('theme toggle flips the document and survives a reload', async ({ page }) =
 
 test('navigation reaches every top-level screen', async ({ page }) => {
   await page.goto('/');
+
+  const menu = page.getByRole('button', { name: /Menu/ });
+  const abrirMenu = async () => {
+    // abaixo de 860px o rail vira um disclosure: sem abrir, os links não existem na tela
+    if ((await menu.count()) > 0 && (await menu.getAttribute('aria-expanded')) === 'false') {
+      await menu.click();
+    }
+  };
+
   for (const [label, heading] of [
     ['A história', 'A história'],
     ['O coro', 'O coro'],
@@ -38,6 +47,7 @@ test('navigation reaches every top-level screen', async ({ page }) => {
     ['Perguntas', 'Perguntas'],
     ['Ajustes', 'Ajustes']
   ] as const) {
+    await abrirMenu();
     await page.getByRole('link', { name: label }).click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
   }

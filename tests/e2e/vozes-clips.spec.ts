@@ -25,7 +25,7 @@ test('the button asks for that voice, and only that one', async ({ page }) => {
   });
 
   await page.goto('/vozes');
-  await page.getByRole('button', { name: 'Ouvir Jó' }).click();
+  await page.getByRole('button', { name: 'Ouvir a voz de Jó' }).click();
 
   await expect.poll(() => requested).toContain('/vozes/jo.mp3');
   expect(requested).toEqual(['/vozes/jo.mp3']);
