@@ -38,7 +38,19 @@ const body = `// Gerado por scripts/version.mjs — não edite à mão.
 export const VERSION = ${JSON.stringify({ base, commits, sha, builtAt }, null, 2)} as const;
 `;
 
-writeFileSync(join(root, 'src', 'lib', 'shared', 'version.generated.ts'), body);
+/**
+ * Escreve só quando algo mudou: build que não muda a versão não deve mexer no arquivo, senão o
+ * prettier briga com um artefato gerado e o CI fica vermelho por formatação de arquivo que ninguém
+ * escreveu à mão.
+ */
+const destino = join(root, 'src', 'lib', 'shared', 'version.generated.ts');
+let anterior = '';
+try {
+  anterior = readFileSync(destino, 'utf8');
+} catch {
+  anterior = '';
+}
+if (anterior !== body) writeFileSync(destino, body);
 
 // Publicado em static/ para o app comparar com o que está aberto na aba e se atualizar sozinho.
 writeFileSync(
