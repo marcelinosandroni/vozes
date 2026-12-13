@@ -89,7 +89,9 @@ export function loadYouTubeApi(timeoutMs = 6000): Promise<YTNamespace> {
  * Creates the small player. `onFallback` runs when every id in the chain fails, so the caller can
  * bring the synthesised bed back instead of leaving the app silent.
  */
-export function createYouTubeBed(options: { volume?: number; onFallback?: () => void } = {}): YouTubeBed {
+export function createYouTubeBed(
+  options: { volume?: number; onFallback?: () => void; onPlaying?: () => void } = {}
+): YouTubeBed {
   const volume = options.volume ?? 26; // low on purpose: it sits under a voice
   let player: YTPlayer | null = null;
   let running = false;
@@ -134,6 +136,7 @@ export function createYouTubeBed(options: { volume?: number; onFallback?: () => 
         onReady: (event: { target: YTPlayer }) => {
           event.target.setVolume(volume);
           event.target.playVideo();
+          options.onPlaying?.();
         },
         onStateChange: (event: { data: number }) => {
           // ENDED -> next in the chain, so the bed never stops mid-session

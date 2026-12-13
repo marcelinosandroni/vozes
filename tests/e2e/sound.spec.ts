@@ -66,7 +66,8 @@ test.describe('sound', () => {
       await dialog.getByRole('button', { name: 'Prefiro silêncio' }).click();
     }
 
-    await page.getByRole('button', { name: /Moisés/ }).click();
+    // the card and its hear button both mention the name: pick the card by its era line
+    await page.getByRole('button', { name: /^Moisés/ }).click();
     const listen = page.getByRole('button', { name: /Ouvir Moisés/ });
     await expect(listen).toBeVisible();
     await listen.click();

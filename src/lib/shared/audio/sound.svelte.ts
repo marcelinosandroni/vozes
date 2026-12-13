@@ -1,4 +1,3 @@
-import { createAmbient, type AmbientHandle } from './ambient';
 import { profileFor, pickVoice, type VoiceProfile } from './voice-profile';
 import { clipFor, INVITE_CLIP } from './clips';
 import { createYouTubeBed, type YouTubeBed } from './youtube';
@@ -13,50 +12,19 @@ export type SpeechOptions = {
 };
 
 /**
- * The single audio owner of the app. Everything that makes noise goes through here, so the
- * ambient bed can duck under a voice and come back without two components fighting.
+ * The single audio owner of the app. Everything that makes noise goes through here, so the music
+ * can duck under a voice and come back without two components fighting.
+ *
+ * The room is worship music from YouTube and nothing else: the synthesised pad was removed on
+ * purpose. When the video cannot play, the app stays silent rather than turning into a test tone.
  */
 export function createSound(initialEnabled: boolean) {
   let enabled = $state(initialEnabled);
   let speaking = $state(false);
-  let ambient: AmbientHandle | null = null;
   let bed: YouTubeBed | null = null;
-  let bedMode = $state<'youtube' | 'synth'>('youtube');
+  let bedMode = $state<'playing' | 'silent'>('silent');
   let synth = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
   let systemVoice: SpeechSynthesisVoice | null = null;
-
-  function context(): AudioContext | null {
-    if (typeof AudioContext === 'undefined') return null;
-    return new AudioContext();
-  }
-
-  function ensureAmbient() {
-    if (ambient) return;
-    const ctx = context();
-    if (!ctx) return;
-    void ctx.resume();
-    ambient = createAmbient(ctx);
-
-    // The state is mirrored on <html> so a test — or a person with devtools — can tell whether
-    // the graph is actually running, instead of trusting that a click was enough.
-    const mirror = () => {
-      document.documentElement.dataset.audio = ctx.state;
-    };
-    ctx.addEventListener('statechange', mirror);
-    mirror();
-
-    // Browsers reject resume() when the call is not backed by a trusted gesture (a script
-    // clicking a button does not count). Retry on the next real pointer or key press.
-    if (ctx.state !== 'running') {
-      const retry = () => {
-        void ctx.resume();
-        document.removeEventListener('pointerdown', retry);
-        document.removeEventListener('keydown', retry);
-      };
-      document.addEventListener('pointerdown', retry, { once: true });
-      document.addEventListener('keydown', retry, { once: true });
-    }
-  }
 
   function persist(next: boolean) {
     enabled = next;
@@ -73,6 +41,15 @@ export function createSound(initialEnabled: boolean) {
     systemVoice = pickVoice(available) as SpeechSynthesisVoice | null;
   }
 
+  /** Mirrors the bed state on <html> so a test — or devtools — can tell if the room is playing. */
+  function mirror(state: 'running' | 'suspended') {
+    try {
+      document.documentElement.dataset.audio = state;
+    } catch {
+      /* no document: server render */
+    }
+  }
+
   /**
    * Plays a recorded clip. The clips are the real thing — a synthesizer reads the words, but it
    * does not carry the desert in Moisés or the exhaustion in Jó.
@@ -83,12 +60,10 @@ export function createSound(initialEnabled: boolean) {
       const audio = new Audio(src);
       audio.preload = 'auto';
       speaking = true;
-      ambient?.duck();
       bed?.duck();
       const done = () => {
         speaking = false;
-        ambient?.unduck();
-      bed?.unduck();
+        bed?.unduck();
         onEnd?.();
       };
       audio.onended = done;
@@ -115,17 +90,14 @@ export function createSound(initialEnabled: boolean) {
     utterance.rate = profile.rate;
     utterance.pitch = profile.pitch;
     speaking = true;
-    ambient?.duck();
-      bed?.duck();
+    bed?.duck();
     utterance.onend = () => {
       speaking = false;
-      ambient?.unduck();
       bed?.unduck();
       onEnd?.();
     };
     utterance.onerror = () => {
       speaking = false;
-      ambient?.unduck();
       bed?.unduck();
       onEnd?.();
     };
@@ -152,32 +124,32 @@ export function createSound(initialEnabled: boolean) {
     get speaking() {
       return speaking;
     },
-    /** `youtube` while the worship bed plays, `synth` once it gave up. */
+    /** `playing` while the worship bed plays, `silent` when it could not. */
     get bedMode() {
       return bedMode;
     },
 
     /** Called from a real user gesture: browsers refuse audio before one. */
     start() {
-      ensureAmbient();
-      ambient?.start();
-      // The worship bed comes first; the synthesised pad stays muted underneath as a stand-in for
-      // when YouTube is blocked, offline, or refuses autoplay.
-      ambient?.setVolume(0.01);
+      bed?.stop();
       bed = createYouTubeBed({
         onFallback: () => {
-          bedMode = 'synth';
-          ambient?.setVolume(0.085);
+          bedMode = 'silent';
+          mirror('suspended');
+        },
+        onPlaying: () => {
+          bedMode = 'playing';
+          mirror('running');
         }
       });
       bed.start();
-      bedMode = 'youtube';
       persist(true);
     },
     stop() {
       bed?.stop();
       bed = null;
-      ambient?.stop();
+      bedMode = 'silent';
+      mirror('suspended');
       persist(false);
     },
     toggle() {
@@ -188,43 +160,11 @@ export function createSound(initialEnabled: boolean) {
     playClip,
     speakAs,
     speakInvite,
-
-    speak({ text, voiceId, onEnd }: SpeechOptions) {
-      if (!text) return;
-      const profile: VoiceProfile = profileFor(voiceId ?? '');
-      loadVoice();
-      if (!synth) {
-        onEnd?.();
-        return;
-      }
-      synth.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      if (systemVoice) utterance.voice = systemVoice;
-      utterance.lang = systemVoice?.lang ?? 'pt-BR';
-      utterance.rate = profile.rate;
-      utterance.pitch = profile.pitch;
-      speaking = true;
-      ambient?.duck();
-      bed?.duck();
-      utterance.onend = () => {
-        speaking = false;
-        ambient?.unduck();
-      bed?.unduck();
-        onEnd?.();
-      };
-      utterance.onerror = () => {
-        speaking = false;
-        ambient?.unduck();
-      bed?.unduck();
-        onEnd?.();
-      };
-      synth.speak(utterance);
-    },
+    speak: speakWithSynth,
 
     cancelSpeech() {
       synth?.cancel();
       speaking = false;
-      ambient?.unduck();
       bed?.unduck();
     },
 
