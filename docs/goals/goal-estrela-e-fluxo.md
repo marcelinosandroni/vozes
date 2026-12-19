@@ -18,15 +18,19 @@ Arquivos: `src/lib/shared/ui/Spirit.svelte`, `src/lib/shared/spirit/motion.ts`,
 e mantenha.
 
 ### 1.1 Estrela em repouso mais realista
+
 Hoje é halo + spikes dourados. Tem que ler como **luz**, não adesivo:
+
 - núcleo branco quase sem borda, halo creme, poeira dourada morrendo em zero na borda;
 - spikes de difração: dois longos no eixo, quatro curtos a 45°, comprimento desigual;
 - cintilação sutil (variação de 6–10% de alpha, 2–4 s, sem piscar);
 - nada de saturação chapada; o ouro só aparece longe do centro.
 
 ### 1.2 Cometa: cabeça na frente, cauda atrás — provado por máquina
+
 O bug que o dono viu: às vezes a cauda vai na frente. A rotação não pode ser "confiada", tem que ser
 **medida**.
+
 - A textura do cometa aponta para +x com a cabeça em `w*0.86`; a rotação aplicada é
   `headingOf(state, aspect)`.
 - Crie o teste que faltava: para 8 direções (E, NE, N, NW, W, SW, S, SE), projete a posição da
@@ -42,7 +46,9 @@ O bug que o dono viu: às vezes a cauda vai na frente. A rotação não pode ser
   nomes `up`/`down` que estão trocados — eles hoje chamam de "down" um movimento para cima.
 
 ### 1.3 Anjinho que **faz** alguma coisa
+
 Hoje ele para e "aponta". Tem que agir, e agir de um jeito que o usuário perceba e possa responder:
+
 - **Arco e flecha de verdade**: braço do arco desenhado, flecha saindo, voo com leve curva.
 - A flecha **mira um alvo real da página**: um elemento com `data-spirit-target` (link de navegação,
   botão de ação, cartão de sugestão). O alvo não pode ser espaço vazio.
@@ -54,12 +60,14 @@ Hoje ele para e "aponta". Tem que agir, e agir de um jeito que o usuário perceb
 - `prefers-reduced-motion: reduce` → estrela parada, sem ações, sem pulso. Testado.
 
 ### 1.4 De 5 a 10 ações fofas e engraçadas (além das atuais)
+
 Manter as que existem (`point, shoot, hearts, fade, teleport, abduct, wave, bounce, sleep, blink`) e
 somar pelo menos cinco novas, todas com desenho + movimento + som de cena (não precisa áudio):
 `blow-kiss` (coraçãozinho saindo e crescendo), `sneeze` (espirra e sai um brilho, quase cai),
 `juggle` (malabar com três mini-estrelas), `spin` (gira e fica tonto), `hide` (se esconde atrás da
 borda e reaparece do outro lado), `high-five` (estica a mão pro usuário), `yawn` (bocejo com
 estrelinha), `hiccup` (pulinho involuntário). Escolha no máximo 8; cada uma:
+
 - duração em `ACTION_MS`;
 - sorteio **sem repetir a mesma ação duas vezes seguidas** e com peso (nada de 90% numa só);
 - observável por `data-spirit-action` + `data-spirit-action-phase` (`enter|act|exit`);
@@ -67,6 +75,7 @@ estrelinha), `hiccup` (pulinho involuntário). Escolha no máximo 8; cada uma:
 - teste unitário da lógica e teste e2e de que a ação aparece, muda de fase e termina limpa.
 
 ### 1.5 Orçamento de desempenho (não pode piorar)
+
 Um contexto WebGL, DPR ≤ 1.75, **zero alocação por frame** (pool fixo de sprites), loop pausado com
 aba oculta ou reduced-motion. Entregue teste que conta canvas no `host`, confere o DPR aplicado e
 prova que nada novo é criado durante 5 s de animação.
@@ -77,6 +86,7 @@ Rotas: `hoje`, `historia`, `vozes`, `orar`, `biblioteca`, `perguntas`, `caminho`
 `jornadas`, `memorizar`, `lectio`, `conta`, `ajustes`, `espirito`, `ajuda`, `entrar`.
 
 Consertar o que está feio e o que está quebrado, nesta ordem de valor:
+
 1. **Consistência**: escala tipográfica, espaçamento, raio, sombra e cor de estado iguais em todas as
    telas (tokens, não valores soltos). Um `<h1>` por tela, ordem de headings correta.
 2. **Estados que faltam**: vazio, carregando, erro, offline, "sem resultado". Hoje várias telas
