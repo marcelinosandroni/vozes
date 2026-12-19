@@ -42,6 +42,9 @@ test('começar toca a narração, e o arquivo é servido', async ({ page, reques
 });
 
 test('avançar até o fim mostra o encerramento e permite ver de novo', async ({ page }) => {
+  // a cena é WebGL em software no runner do CI: cada Avançar redesenha o canvas e a animação
+  // leva bem mais que os 30 s padrão; o produto não mudou, o relógio do teste precisa dizer isso
+  test.slow();
   await page.goto('/jornada', { waitUntil: 'networkidle' });
 
   for (let i = 0; i < 4; i++) {

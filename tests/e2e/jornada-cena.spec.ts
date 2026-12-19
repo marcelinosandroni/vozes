@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
  * Não é decoração: é o que impede a próxima regressão silenciosa.
  */
 test('a cena publica o que desenhou, e o grão não apaga a areia', async ({ page }) => {
+  test.slow(); // WebGL em software no CI: o canvas demora a assentar
   await page.setViewportSize({ width: 1200, height: 820 });
   await page.goto('/jornada', { waitUntil: 'networkidle' });
 
@@ -26,6 +27,7 @@ test('a cena publica o que desenhou, e o grão não apaga a areia', async ({ pag
 });
 
 test('a cena desenha pixels de verdade, não um retângulo de cor', async ({ page }) => {
+  test.slow(); // screenshot de canvas grande em WebGL de software: rápido no GPU, lento no runner
   await page.setViewportSize({ width: 1200, height: 820 });
   await page.goto('/jornada', { waitUntil: 'networkidle' });
 
