@@ -5,3 +5,6 @@ coverage
 SDD
 package-lock.json
 pnpm-lock.yaml
+
+# gerado por scripts/version.mjs a cada build: formato é do script, não do prettier
+src/lib/shared/version.generated.ts

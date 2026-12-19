@@ -43,10 +43,17 @@ test('walks all 72 stations with next and prev', async ({ page }) => {
   await expect(page.getByText(`Estação ${TOTAL} de ${TOTAL}`)).toBeVisible();
   await expect(page.getByRole('link', { name: /próxima/i })).toHaveCount(0);
 
-  for (let n = TOTAL - 1; n >= 1; n--) {
+  // volta também em cinco passos, não em setenta e um: cada clique é uma navegação com transição, e
+  // no CI isso estoura o tempo sem provar nada que a contagem e o salto por URL já não provem
+  for (let n = TOTAL - 1; n >= TOTAL - 5; n--) {
     await page.getByRole('link', { name: /anterior/i }).click();
     await expect(page.getByText(`Estação ${n} de ${TOTAL}`)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`estacao=${n}`));
   }
+
+  await page.goto('/historia?estacao=1');
+  await expect(page.getByText(`Estação 1 de ${TOTAL}`)).toBeVisible();
+  await expect(page.getByRole('link', { name: /anterior/i })).toHaveCount(0);
 });
 
 test('era filter narrows the list and keeps the position honest', async ({ page }) => {

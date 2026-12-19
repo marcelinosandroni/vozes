@@ -9,7 +9,7 @@
   let open = $state(false);
 
   const question =
-    'Quer ouvir o som imersivo? É um fundo lento, com as vozes por cima. Você pode desligar quando quiser, no canto da tela.';
+    'Quer ouvir o som imersivo? É um louvor de fundo, bem baixo, com as vozes por cima. Precisa de internet. Você pode desligar quando quiser, no canto da tela.';
 
   onMount(() => {
     if (!browser || !sound) return;
@@ -30,7 +30,7 @@
     dialog?.showModal();
     // A first visit has no gesture yet, so the browser may drop this. The dialog still asks in
     // writing, and the button repeats the question with a real gesture behind it.
-    sound.speak({ text: question, voiceId: 'tome' });
+    sound.speakInvite(question);
   });
 
   function remember() {

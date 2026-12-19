@@ -20,7 +20,9 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && pnpm run db:up && pnpm run db:migrate",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "predev": "node scripts/version.mjs",
+    "prebuild": "node scripts/version.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
@@ -31,6 +33,7 @@
     "@testing-library/jest-dom": "^6.9.0",
     "@testing-library/svelte": "^5.2.8",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^3.2.4",
     "jsdom": "^27.0.0",
     "prettier": "^3.6.2",
@@ -44,6 +47,7 @@
   },
   "dependencies": {
     "postgres": "^3.4.7",
+    "three": "^0.187.0",
     "zod": "^4.1.12"
   },
   "packageManager": "pnpm@11.29.1"

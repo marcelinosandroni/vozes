@@ -1,6 +1,7 @@
 <script lang="ts">
   import Conversation from '$features/vozes/ui/Conversation.svelte';
   import VoiceCard from '$features/vozes/ui/VoiceCard.svelte';
+  import { fragmentClip } from '$shared/audio/clips';
   import { VOICES, type VoiceId } from '$features/vozes/domain/voices';
   import { useSound } from '$shared/audio/context';
   import { profileFor } from '$shared/audio/voice-profile';
@@ -39,20 +40,35 @@
 
 {#if selected}
   <div class="listen">
-    <button
-      type="button"
-      onclick={() =>
-        sound?.speak({
-          text: `${profileFor(selected.id).greet} ${selected.fragments[0].text}`,
-          voiceId: selected.id
-        })}
-    >
+    <button type="button" onclick={() => sound?.speakAs(selected.id)}>
       <span aria-hidden="true">▶</span> Ouvir {selected.name}
     </button>
     <p class="listen-hint">
-      Voz do sistema, sem gravação e sem internet. Serve para sentir o ritmo de cada personagem.
+      Voz gravada, no timbre que a história dele sustenta. Cada fala abaixo tem a sua própria
+      gravação, com a mesma voz.
     </p>
   </div>
+
+  <section class="fragmentos" aria-labelledby="fragmentos-title">
+    <h2 id="fragmentos-title" class="section-title">O que {selected.name} viveu</h2>
+    <ol>
+      {#each selected.fragments as fragmento, indice (fragmento.reference + indice)}
+        <li>
+          <p class="fala">{fragmento.text}</p>
+          <div class="fala-rodape">
+            <span class="verse-ref">{fragmento.reference}</span>
+            <button
+              type="button"
+              aria-label="Ouvir a fala {indice + 1} de {selected.name}"
+              onclick={() => sound?.playClip(fragmentClip(selected.id, indice + 1))}
+            >
+              <span aria-hidden="true">▷</span> ouvir
+            </button>
+          </div>
+        </li>
+      {/each}
+    </ol>
+  </section>
 
   {#key selected.id}
     <Conversation voice={selected} />
@@ -64,6 +80,53 @@
 {/if}
 
 <style>
+  .fragmentos {
+    margin: 26px 0 30px;
+  }
+
+  .fragmentos ol {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fragmentos li {
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-card);
+    padding: 14px 16px;
+  }
+
+  .fala {
+    margin: 0 0 8px;
+    line-height: 1.6;
+  }
+
+  .fala-rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .fala-rodape button {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-parchment);
+    color: var(--color-ink-soft);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .fala-rodape button:hover {
+    border-color: color-mix(in oklab, var(--color-gold) 55%, transparent);
+  }
+
   .head {
     margin-bottom: 30px;
   }
