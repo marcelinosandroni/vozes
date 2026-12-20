@@ -2,10 +2,25 @@ create extension if not exists pgcrypto;
 
 -- `auth.uid()` exists in Supabase. Locally we provide the same shape so the
 -- policies below are portable without edits. It must exist before any policy
--- references it.
-create schema if not exists auth;
-create or replace function auth.uid() returns uuid
-language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+-- references it. Both are guarded: on a managed database where `auth` already
+-- belongs to another role (Supabase), the migration must not try to create it.
+do $guard$
+begin
+  if not exists (select 1 from pg_namespace where nspname = 'auth') then
+    create schema auth;
+  end if;
+end
+$guard$;
+
+do $guard$
+begin
+  if to_regprocedure('auth.uid()') is null then
+    execute $fn$create function auth.uid() returns uuid
+      language sql stable
+      as 'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid'$fn$;
+  end if;
+end
+$guard$;
 
 create table if not exists profiles (
   id uuid primary key default gen_random_uuid(),
