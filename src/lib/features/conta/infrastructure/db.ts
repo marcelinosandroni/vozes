@@ -10,7 +10,7 @@ import postgres, { type Sql } from 'postgres';
 
 let client: Sql | null = null;
 
-export const DEFAULT_DATABASE_URL = 'postgres://postgres:postgres@127.0.0.1:54322/postgres';
+export const DEFAULT_DATABASE_URL = 'postgres://postgres:postgres@127.0.0.1:55432/postgres';
 
 export function databaseUrl(): string {
   return env.DATABASE_URL ?? DEFAULT_DATABASE_URL;
