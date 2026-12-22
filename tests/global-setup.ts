@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 /** Same default the app and `scripts/migrate.mjs` use, so one command starts everything. */
-const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:***@127.0.0.1:54322/postgres';
+const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:***@127.0.0.1:55432/postgres';
 
 /**
  * Writes the storage state every test starts from. The app asks about sound on the first desktop

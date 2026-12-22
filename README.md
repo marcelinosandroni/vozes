@@ -18,7 +18,7 @@ Static-first SvelteKit app. Free, no ads, no paywall, no tracking, no denominati
 
 ```bash
 pnpm install
-pnpm run db:up        # postgres on 54322, supabase-compatible roles
+pnpm run db:up        # postgres on 127.0.0.1:55432, supabase-compatible roles
 pnpm run db:migrate
 pnpm run dev
 ```

@@ -52,7 +52,7 @@ export default defineConfig({
     // suite and `pnpm run db:migrate` can never point at different databases.
     env: {
       DATABASE_URL:
-        process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:54322/postgres'
+        process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:55432/postgres'
     }
   }
 });
