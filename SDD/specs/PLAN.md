@@ -40,3 +40,20 @@
 
 - [ ] **P2-T1 · Voice engine contract** — `{fala, citacoes[], contexto, recusas[]}` and
   validator.
+
+## Phase 3 — Temtakion voices (Satan + demons of each sin) — PLANNED, NOT STARTED
+
+> Refinement: `docs/planning/2026-12-19-vozes-das-trevas.md`. None of these is `[-]`: do not start
+> one until the owner moves it to `[-]` and approves the copy.
+
+- [ ] **P3-T1 · Slice and contract** — shared contract move, `features/trevas/domain/contract.ts`,
+  hard-exclusion and banned-term lists.
+- [ ] **P3-T2 · Seven capitals catalog** — soberba, avareza, luxúria, inveja, gula, ira, preguiça.
+- [ ] **P3-T3 · Thirteen others catalog** — mentira … desânimo (see refinement).
+- [ ] **P3-T4 · Satanás page data** — fragments, quoted pericopes, not-unanimous and
+  three-traditions blocks.
+- [ ] **P3-T5 · Route `/trevas` and card** — hub + per-voice page; way out in the same viewport.
+- [ ] **P3-T6 · Tests** — invariants I1–I8, e2e, chat route rejects trevas ids.
+- [ ] **P3-T7 · Reference review record** — `docs/content/trevas-review.md`.
+- [ ] **P3-T8 · Voice profiles (text direction only)** — no audio UI.
+- [ ] **P3-T9 · Parked: audio and any LLM mode** — separate refinement.
