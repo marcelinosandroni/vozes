@@ -6,7 +6,15 @@
     type Reply,
     type ReplyMode
   } from '../domain/reply';
+  import {
+    CHAT_MAX_MESSAGES,
+    sanitiseCitations,
+    type ChatMessage,
+    type ChatReply,
+    type ChatSource
+  } from '../domain/chat';
   import type { Voice } from '../domain/voices';
+  import { loadTurns, saveTurns, type StoredTurn } from './turns-store';
 
   let { voice }: { voice: Voice } = $props();
 
@@ -16,22 +24,101 @@
     { id: 'perguntar', label: 'Perguntar', hint: 'quando quer resposta' }
   ];
 
-  type Turn = { id: number; message: string; result: Reply };
+  type Turn = { id: number; message: string; result: Reply | null; fonte?: ChatSource };
 
   let mode = $state<ReplyMode>('consolar');
   let message = $state('');
   let turns = $state<Turn[]>([]);
+  let pending = $state(false);
   let nextTurn = 1;
 
-  const canSend = $derived(message.trim().length > 0);
+  // The parent keys this component by voice id, so the conversation of that voice is
+  // restored once on mount and saved after every answer.
+  $effect(() => {
+    const stored = loadTurns(voice.id);
+    turns = stored;
+    nextTurn = stored.reduce((max, turn) => Math.max(max, turn.id), 0) + 1;
+  });
 
-  function send(event: SubmitEvent) {
+  const canSend = $derived(message.trim().length > 0 && !pending);
+
+  function completed(list: Turn[]): StoredTurn[] {
+    return list.flatMap((turn) =>
+      turn.result
+        ? [{ id: turn.id, message: turn.message, result: turn.result, fonte: turn.fonte }]
+        : []
+    );
+  }
+
+  /**
+   * Asks the server for an answer. Anything untrustworthy — non-2xx, bad shape, a citation
+   * that is not this voice's — is thrown, and `send` falls back to the local engine.
+   */
+  async function requestChat(
+    target: Voice,
+    mensagens: ChatMessage[],
+    chosenMode: ReplyMode
+  ): Promise<ChatReply> {
+    const response = await fetch('/api/vozes/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ voiceId: target.id, mensagens, modo: chosenMode })
+    });
+    if (!response.ok) throw new Error('chat failed');
+
+    const body = (await response.json()) as Partial<ChatReply>;
+    const contexto = typeof body.contexto === 'string' ? body.contexto : '';
+    const fonte: ChatSource = body.fonte === 'modelo' ? 'modelo' : 'texto';
+    const recusas = Array.isArray(body.recusas)
+      ? body.recusas.filter((entry): entry is string => typeof entry === 'string')
+      : [];
+
+    if (body.fala === null) {
+      if (recusas.length === 0) throw new Error('empty refusal');
+      return { fala: null, citacoes: [], contexto, recusas, fonte };
+    }
+
+    if (typeof body.fala !== 'string' || body.fala.trim().length === 0) {
+      throw new Error('empty answer');
+    }
+
+    const citacoes = sanitiseCitations(body.citacoes, target);
+    if (citacoes.length === 0) throw new Error('no valid citation');
+
+    return { fala: body.fala.trim(), citacoes, contexto, recusas, fonte };
+  }
+
+  async function send(event: SubmitEvent) {
     event.preventDefault();
     const text = message.trim();
-    if (!text) return;
+    if (!text || pending) return;
 
-    turns = [...turns, { id: nextTurn++, message: text, result: reply(voice, mode, text) }];
+    const history: ChatMessage[] = [];
+    for (const turn of turns) {
+      history.push({ role: 'user', content: turn.message });
+      if (turn.result?.fala) history.push({ role: 'assistant', content: turn.result.fala });
+    }
+    const mensagens: ChatMessage[] = [...history, { role: 'user' as const, content: text }].slice(
+      -CHAT_MAX_MESSAGES
+    );
+
+    const id = nextTurn++;
+    turns = [...turns, { id, message: text, result: null }];
     message = '';
+    pending = true;
+
+    let chat: ChatReply | null = null;
+    try {
+      chat = await requestChat(voice, mensagens, mode);
+    } catch {
+      chat = null;
+    }
+
+    const result: Reply = chat ?? reply(voice, mode, text);
+    const fonte: ChatSource = chat?.fonte ?? 'texto';
+    turns = turns.map((turn) => (turn.id === id ? { id, message: text, result, fonte } : turn));
+    saveTurns(voice.id, completed(turns));
+    pending = false;
   }
 </script>
 
@@ -71,33 +158,37 @@
       <li class="turn">
         <p class="you">{turn.message}</p>
 
-        {#if turn.result.fala}
-          <div class="answer">
-            <p class="fala">{turn.result.fala}</p>
-            <ul class="citacoes" aria-label="Citações">
-              {#each turn.result.citacoes as citacao (citacao)}
-                <li><cite>{citacao}</cite></li>
-              {/each}
-            </ul>
-          </div>
-        {:else}
-          <div class="refusal">
-            {#each turn.result.recusas as recusa (recusa)}
-              <p>{recusa}</p>
-            {/each}
-            {#if turn.result.recusas.includes(CRISIS_REFUSAL)}
-              <ul class="crisis">
-                {#each CRISIS_RESOURCES as resource (resource.tel)}
-                  <li>
-                    <a href={`tel:${resource.tel}`}>{resource.label} {resource.tel}</a>
-                  </li>
+        {#if turn.result}
+          {#if turn.result.fala}
+            <div class="answer">
+              <p class="fala">{turn.result.fala}</p>
+              <ul class="citacoes" aria-label="Citações">
+                {#each turn.result.citacoes as citacao (citacao)}
+                  <li><cite>{citacao}</cite></li>
                 {/each}
               </ul>
-            {/if}
-          </div>
-        {/if}
+            </div>
+          {:else}
+            <div class="refusal">
+              {#each turn.result.recusas as recusa (recusa)}
+                <p>{recusa}</p>
+              {/each}
+              {#if turn.result.recusas.includes(CRISIS_REFUSAL)}
+                <ul class="crisis">
+                  {#each CRISIS_RESOURCES as resource (resource.tel)}
+                    <li>
+                      <a href={`tel:${resource.tel}`}>{resource.label} {resource.tel}</a>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
 
-        <p class="contexto">{turn.result.contexto}</p>
+          <p class="contexto">{turn.result.contexto}</p>
+        {:else}
+          <p class="loading" role="status">{voice.name} está respondendo…</p>
+        {/if}
       </li>
     {/each}
   </ol>
@@ -345,6 +436,15 @@
     color: var(--color-muted);
     font-size: 0.82rem;
     line-height: 1.55;
+  }
+
+  .loading {
+    margin: 0;
+    border-left: 2px solid var(--color-line);
+    padding-left: 16px;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
   }
 
   @media (max-width: 560px) {
