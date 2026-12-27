@@ -37,6 +37,8 @@ export const CHAT_DEFAULT_MODEL = 'deepseek-v4.1-flash';
 export const CHAT_TIMEOUT_MS = 25_000;
 /** Cloudflare in front of the provider rejects an empty user agent. */
 export const CHAT_USER_AGENT = 'vozes-app/0.1 (+https://github.com/marcelinosandroni/vozes-app)';
+/** Without x-opencode-session the provider answers 400 MissingSessionID — verified live. */
+export const CHAT_PROVIDER_SESSION = 'vozes-app';
 
 /**
  * The system prompt is a function of the voice and the profiles: same voice, same text.
@@ -154,7 +156,8 @@ async function askModel(
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${apiKey}`,
-        'user-agent': CHAT_USER_AGENT
+        'user-agent': CHAT_USER_AGENT,
+        'x-opencode-session': CHAT_PROVIDER_SESSION
       },
       body: JSON.stringify({
         model,
@@ -164,7 +167,7 @@ async function askModel(
         ],
         response_format: { type: 'json_object' },
         temperature: 0.6,
-        max_tokens: 500
+        max_tokens: 1200
       }),
       signal: controller.signal
     });

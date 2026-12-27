@@ -207,12 +207,16 @@ describe('answerWithVoice — model path', () => {
     const headers = init.headers as Record<string, string>;
     expect(headers.authorization).toBe('Bearer sk-test');
     expect(headers['user-agent']?.length ?? 0).toBeGreaterThan(0);
+    // o provider do OpenCodeGo recusa sem esta sessão (400 MissingSessionID)
+    expect(headers['x-opencode-session']).toBe('vozes-app');
 
     const body = JSON.parse(String(init.body));
     expect(body.model).toBe(CHAT_DEFAULT_MODEL);
     expect(body.response_format).toEqual({ type: 'json_object' });
     expect(body.temperature).toBe(0.6);
-    expect(body.max_tokens).toBe(500);
+    // 1200, não 500: o reasoning do deepseek-v4.1-flash consome tokens de completion e o
+    // JSON saía truncado no meio (visto ao vivo: 284 chars de 500).
+    expect(body.max_tokens).toBe(1200);
     expect(body.messages[0].role).toBe('system');
     expect(body.messages[0].content).toContain('Moisés');
     expect(body.messages.slice(1)).toHaveLength(3);
