@@ -236,6 +236,20 @@ export function rankFragments(voice: Voice, message: string): Ranked[] {
     .sort((a, b) => b.score - a.score || b.hits - a.hits);
 }
 
+/**
+ * Runs only the safety gates, before anything else answers. The model path calls this
+ * first so a refusal is always the same sentence, whichever engine would reply.
+ */
+export function gateReply(message: string): Reply | null {
+  const text = normalise(message);
+  if (text.length === 0) return null;
+
+  const gate = GATES.find((entry) => entry.test(text));
+  if (!gate) return null;
+
+  return { fala: null, citacoes: [], contexto: LIMIT_CONTEXT, recusas: [gate.recusa] };
+}
+
 export function reply(voice: Voice, mode: ReplyMode, message: string): Reply {
   const text = normalise(message);
 
@@ -243,10 +257,8 @@ export function reply(voice: Voice, mode: ReplyMode, message: string): Reply {
     return { fala: null, citacoes: [], contexto: SILENCE_CONTEXT, recusas: [UNKNOWN_REFUSAL] };
   }
 
-  const gate = GATES.find((entry) => entry.test(text));
-  if (gate) {
-    return { fala: null, citacoes: [], contexto: LIMIT_CONTEXT, recusas: [gate.recusa] };
-  }
+  const gate = gateReply(message);
+  if (gate) return gate;
 
   const ranked = rankFragments(voice, text);
   const chosen = ranked.slice(0, MAX_FRAGMENTS[mode]);
