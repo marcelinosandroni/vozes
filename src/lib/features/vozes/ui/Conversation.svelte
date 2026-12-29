@@ -15,8 +15,12 @@
   } from '../domain/chat';
   import type { Voice } from '../domain/voices';
   import { loadTurns, saveTurns, type StoredTurn } from './turns-store';
+  import { useSound } from '$shared/audio/context';
 
   let { voice }: { voice: Voice } = $props();
+
+  const sound = useSound();
+  let greetedFor: string | null = null;
 
   const modes: { id: ReplyMode; label: string; hint: string }[] = [
     { id: 'consolar', label: 'Consolar', hint: 'quando pesa' },
@@ -38,6 +42,13 @@
     const stored = loadTurns(voice.id);
     turns = stored;
     nextTurn = stored.reduce((max, turn) => Math.max(max, turn.id), 0) + 1;
+
+    // Ao abrir a conversa, a voz inicial daquele personagem é tocada uma vez — o mesmo
+    // clipe gravado do cartão, no gesto do clique que abriu a conversa.
+    if (sound && greetedFor !== voice.id) {
+      greetedFor = voice.id;
+      sound.speakAs(voice.id);
+    }
   });
 
   const canSend = $derived(message.trim().length > 0 && !pending);

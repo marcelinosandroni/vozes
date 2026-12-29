@@ -44,3 +44,21 @@ test('the invitation is spoken from the recording', async ({ page }) => {
 
   await expect.poll(() => requested, { timeout: 8000 }).toContain('/vozes/convite.mp3');
 });
+
+test('opening a conversation plays that voice initial clip', async ({ page }) => {
+  const requested: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/vozes/')) requested.push(new URL(r.url()).pathname);
+  });
+
+  await page.goto('/vozes');
+  await page.getByRole('button', { name: /^Jó/ }).click();
+  await expect(page.getByRole('heading', { name: 'Conversar com Jó' })).toBeVisible();
+
+  await expect.poll(() => requested).toContain('/vozes/jo.mp3');
+
+  // e a conversa de outra voz não é grelhada no mesmo clique
+  await page.getByRole('button', { name: /^Tomé/ }).click();
+  await expect(page.getByRole('heading', { name: 'Conversar com Tomé' })).toBeVisible();
+  await expect.poll(() => requested).toContain('/vozes/tome.mp3');
+});
