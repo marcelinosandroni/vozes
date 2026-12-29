@@ -51,8 +51,10 @@ export default defineConfig({
     // Accounts and progress live in Postgres. The same URL the migrations use, so the
     // suite and `pnpm run db:migrate` can never point at different databases.
     env: {
-      DATABASE_URL:
-        process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:54322/postgres'
+      DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://postgres:***@127.0.0.1:55432/postgres',
+      // The suite never calls the real model: no key means the preview server answers
+      // through the local engine unless a test mocks /api/vozes/chat itself.
+      OPENCODE_GO_API_KEY: ''
     }
   }
 });

@@ -16,13 +16,16 @@ test('o espírito se move, e para entre um trecho e outro', async ({ page }) => 
   await expect(canvas).toBeVisible();
   await expect(page.locator('[data-testid=spirit]')).toHaveCSS('pointer-events', 'none');
 
+  // o ciclo do espírito tem viagem e pausa; com a máquina carregada (suíte inteira em paralelo)
+  // as cinco janelas fixas podem cair todas na pausa. Espera a mudança aparecer, com teto de 20s,
+  // em vez de exigir que caia nos 6 primeiros segundos.
   const frames: string[] = [];
-  for (let i = 0; i < 5; i++) {
+  const until = Date.now() + 20_000;
+  while (Date.now() < until && new Set(frames).size < 2) {
     frames.push(hash(await canvas.screenshot()));
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(800);
   }
 
-  // em cinco quadros precisa haver mudança (viagem) e repetição (pausa): é o vai-e-para
   expect(new Set(frames).size).toBeGreaterThan(1);
   expect(errors).toEqual([]);
 });

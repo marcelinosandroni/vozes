@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
  * because a green suite that never touched Postgres would prove the wrong thing.
  */
 
-const DB_URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:54322/postgres';
+const DB_URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@127.0.0.1:55432/postgres';
 
 let dbUp = true;
 let dbError = '';

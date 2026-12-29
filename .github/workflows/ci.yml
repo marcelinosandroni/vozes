@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
@@ -64,7 +64,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_USER: postgres
           POSTGRES_DB: postgres
-        ports: ['54322:5432']
+        ports: ['55432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 3s
           --health-timeout 3s --health-retries 20
@@ -77,12 +77,12 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
-      - run: psql "postgres://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f db/init/00-supabase-roles.sql
+      - run: psql "postgres://postgres:postgres@127.0.0.1:55432/postgres" -v ON_ERROR_STOP=1 -f db/init/00-supabase-roles.sql
         env:
           PGPASSWORD: postgres
       - run: pnpm run db:migrate
         env:
-          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54322/postgres
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/postgres
       - run: pnpm run db:migrate
         env:
-          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:54322/postgres
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/postgres
